@@ -100,7 +100,7 @@ Docker Compose version v2.x.x
 Pastikan Anda berada di direktori proyek ini:
 
 ```bash
-cd d:/pyton/odoo-docker
+cd [FOLDER]
 ```
 
 ### 2. Jalankan Container
@@ -167,7 +167,7 @@ docker compose logs -f db
 ## Struktur Proyek
 
 ```
-d:/pyton/odoo-docker/
+[FOLDER]/
 ├── addons/                          # Modul kustom Odoo
 │   ├── purchase_karoseri/           # Modul Purchase Request (PR)
 │   │   ├── __init__.py
@@ -333,29 +333,169 @@ db_password = odoo
 
 ## Penggunaan
 
-### Menambahkan Modul Baru
+## Tutorial Pemasangan Custom Addons Odoo
 
-1. Buat folder modul baru di `./addons/`
-2. Buat struktur file `__init__.py`, `__manifest__.py`, model, view, dll.
-3. Odoo akan otomatis mendeteksi modul karena folder `addons/` sudah di-mount
-4. Install modul melalui menu **Apps** di Odoo
+**Studi Kasus: Modul Permintaan Pembelian (PR) - Karoseri**
 
-### Update Modul Setelah Perubahan
+### Pendahuluan
 
-Setelah mengubah kode Python atau XML, **restart container Odoo**:
+Dokumen ini menjelaskan langkah demi langkah cara memasang (install) sebuah custom addons/module ke dalam server Odoo yang berjalan di Docker. Custom addons adalah modul tambahan yang tidak tersedia secara default di Odoo, sehingga perlu ditambahkan secara manual ke dalam folder addons pada server, kemudian diaktifkan melalui halaman Apps.
+
+Secara umum, proses pemasangan addons Odoo terdiri dari 4 tahap besar:
+1. **Menyiapkan folder custom addons** — pastikan folder `./addons/` sudah ada dan terdaftar di konfigurasi
+2. **Menyalin file/folder addons** — letakkan folder modul ke dalam `./addons/`
+3. **Merestart service Odoo** — agar server membaca modul baru
+4. **Mengaktifkan modul** — melalui halaman Apps di Odoo
+
+### Prasyarat Sebelum Memulai
+
+- Memiliki akses ke folder proyek `[FOLDER]/`
+- Docker Desktop sudah berjalan
+- Container Odoo sudah berjalan (`docker compose up -d`)
+- Modul yang akan dipasang sudah sesuai dengan versi Odoo yang digunakan (19.0)
+- Memiliki akun login Odoo dengan hak akses administrator
+- **(Opsional)** Backup database sebelum memasang modul baru
+
+### Langkah 1: Pastikan Folder Custom Addons Sudah Ada
+
+Pada proyek ini, folder `./addons/` sudah disediakan dan otomatis di-mount ke `/mnt/extra-addons` di dalam container Docker. Folder ini juga sudah terdaftar di `odoo.conf` pada baris `addons_path`.
+
+Jika folder ini belum ada, buat terlebih dahulu:
+
+```bash
+mkdir [FOLDER]/addons
+```
+
+### Langkah 2: Pastikan Path Folder Terdaftar di Konfigurasi
+
+Buka file `odoo.conf` dan pastikan baris `addons_path` mencantumkan path folder custom addons:
+
+```ini
+addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
+```
+
+> **Catatan:** File `odoo.conf` di-mount dari `./odoo.conf` ke `/etc/odoo/odoo.conf` di dalam container. Jika ada perubahan pada file ini, restart container Odoo agar terbaca.
+
+### Langkah 3: Siapkan File Addons yang Akan Ditambahkan
+
+Siapkan folder modul yang akan dipasang. Folder ini harus memiliki struktur modul Odoo standar:
+
+```
+nama_modul/
+├── __init__.py
+├── __manifest__.py
+├── models/
+│   ├── __init__.py
+│   └── *.py
+├── views/
+│   └── *.xml
+├── security/
+│   └── ir.model.access.csv
+└── data/
+    └── *.xml
+```
+
+Pastikan modul sudah sesuai dengan versi Odoo yang digunakan (19.0).
+
+### Langkah 4: Salin (Copy) Folder Modul
+
+Salin (copy) folder modul yang akan dipasang. Klik kanan pada folder modul, lalu pilih **Copy** (atau gunakan shortcut `Ctrl+C`).
+
+Pastikan yang dicopy adalah **keseluruhan folder modul**, bukan hanya sebagian file di dalamnya, agar struktur modul tetap utuh.
+
+### Langkah 5: Tempelkan (Paste) ke Folder Custom Addons
+
+Buka folder `[FOLDER]/addons/`, lalu tempelkan (paste) folder modul yang sudah dicopy (klik kanan → **Paste**, atau `Ctrl+V`).
+
+Tunggu hingga proses penyalinan selesai.
+
+### Langkah 6: Restart Container Odoo
+
+Agar server Odoo dapat mengenali modul baru, restart container Odoo:
 
 ```bash
 docker compose restart odoo
 ```
 
-Kemudian upgrade modul:
-1. Buka **Apps** → cari modul
-2. Klik tombol **Upgrade**
+Tunggu hingga container selesai restart. Cek dengan:
 
-Atau via baris perintah di dalam container:
 ```bash
-docker compose exec odoo odoo -c /etc/odoo/odoo.conf -d karoseri_db -u purchase_karoseri,sale_karoseri --stop-after-init
+docker compose ps
 ```
+
+### Langkah 7: Masuk ke Halaman Odoo dan Buka Menu Apps
+
+Buka browser dan akses:
+
+```
+http://localhost:8069
+```
+
+Login menggunakan akun administrator. Setelah berhasil login, masuk ke menu **Apps** pada dashboard utama Odoo.
+
+### Langkah 8: Aktifkan Mode Developer
+
+Jika tombol **Update Apps List** tidak terlihat, aktifkan mode developer terlebih dahulu:
+
+**Cara 1 — Melalui Settings:**
+1. Buka menu **Settings** (Pengaturan)
+2. Gulir ke bagian paling bawah halaman
+3. Klik tautan **"Activate the developer mode"**
+
+**Cara 2 — Melalui URL:**
+1. Tambahkan parameter `?debug=1` pada akhir URL halaman Odoo
+2. Contoh: `http://localhost:8069/web?debug=1`
+3. Tekan Enter
+
+Setelah mode developer aktif, kembali ke menu **Apps** — tombol **Update Apps List** akan terlihat di bagian atas halaman.
+
+### Langkah 9: Klik "Update Apps List" dan Lakukan Update
+
+Klik tombol **"Update Apps List"** yang terletak di bagian atas halaman Apps (atau melalui menu titik tiga / dropdown jika mode developer baru diaktifkan).
+
+Setelah tombol diklik, akan muncul jendela konfirmasi. Klik tombol **"Update"** untuk memulai proses pemindaian ulang seluruh folder addons pada server, termasuk modul baru yang telah ditambahkan.
+
+Tunggu hingga proses update selesai (mungkin perlu beberapa menit).
+
+### Langkah 10: Cari Modul
+
+Gunakan kolom pencarian pada halaman Apps untuk mencari modul yang baru ditambahkan. Contoh: ketikkan kata kunci **"karoseri"** atau **"purchase"** atau nama modul yang ingin dicari.
+
+> **Tips:** Hapus filter **"Apps"** bawaan agar semua modul (termasuk yang belum terinstall) muncul.
+
+### Langkah 11: Klik "Install" / "Activate" pada Modul
+
+Setelah modul ditemukan, klik tombol **"Install"** (atau **"Activate"**) pada modul tersebut untuk menginstallnya ke dalam sistem Odoo.
+
+Tunggu proses instalasi berjalan hingga selesai. Setelah selesai, modul beserta seluruh fitur di dalamnya (seperti menu, form, dan hak akses) akan otomatis tersedia.
+
+### Langkah 12: Pastikan Fitur Sudah Aktif
+
+Masuk ke halaman modul terkait untuk memastikan fitur baru sudah muncul.
+
+- Untuk `purchase_karoseri`: buka menu **Purchase** → cari menu **PR (Permintaan Pembelian)**, **LPB**, **TTF**, **Retur**
+- Untuk `sale_karoseri`: buka menu **Sales** → cari tab **Data Teknik Karoseri** pada form Sales Order, atau menu **Karoseri** untuk SPK/WO/SPKP
+
+Jika menu atau fitur terkait sudah terlihat, maka proses pemasangan custom addons telah berhasil.
+
+---
+
+### Update Modul Setelah Perubahan
+
+Setelah melakukan perubahan kode pada modul yang sudah terinstall (Python atau XML):
+
+1. **Restart container Odoo:**
+   ```bash
+   docker compose restart odoo
+   ```
+
+2. **Upgrade modul melalui Apps:**
+   - Buka **Apps** → cari modul → klik tombol **Upgrade**
+
+3. **Atau upgrade via command line:**
+   ```bash
+   docker compose exec odoo odoo -c /etc/odoo/odoo.conf -d karoseri_db -u purchase_karoseri,sale_karoseri --stop-after-init
+   ```
 
 ### Backup Database
 
@@ -400,9 +540,23 @@ docker compose up -d db
 
 ### 4. Modul tidak muncul di Apps
 
-- Restart container Odoo: `docker compose restart odoo`
-- Hapus filter **Apps** di Odoo, cari dengan nama modul
-- Pastikan folder modul ada di `./addons/` dan memiliki `__manifest__.py` yang valid
+Jika modul tidak muncul atau gagal diaktifkan, periksa hal-hal berikut:
+
+- **Restart container Odoo:** `docker compose restart odoo`
+- **Update Apps List:** Aktifkan mode developer, lalu klik **Update Apps List**
+- **Hapus filter Apps:** Hapus filter **"Apps"** bawaan di kolom pencarian, cari dengan nama modul
+- **Cek struktur folder modul:** Pastikan folder modul ada di `./addons/` dan memiliki `__init__.py` dan `__manifest__.py` yang valid
+- **Cek path addons_path:** Pastikan path folder custom addons sudah benar terdaftar pada `addons_path` di file `odoo.conf`, dan tidak ada kesalahan penulisan tanda koma atau spasi
+- **Cek log server:** Periksa log Odoo untuk melihat pesan error spesifik:
+  ```bash
+  docker compose logs -f odoo
+  ```
+- **Cek permission folder:** Pastikan folder addons dapat dibaca oleh user yang menjalankan proses Odoo (terutama di Linux):
+  ```bash
+  sudo chown -R 101:101 addons/
+  ```
+- **Cek dependency Python:** Jika modul membutuhkan library Python tambahan, pastikan sudah terinstall di environment container
+- **Cek dependency modul:** Jika modul bergantung pada modul lain (ditulis pada bagian `depends` di `__manifest__.py`), pastikan modul dependency tersebut sudah terinstall terlebih dahulu
 
 ### 5. Log error saat upgrade modul
 
