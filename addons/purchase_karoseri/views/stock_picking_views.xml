@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_karoseri_stock_picking_form_inherit" model="ir.ui.view">
+        <field name="name">stock.picking.form.karoseri.lpb</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <!--
+                Override tombol smart button "Moves" (standar Odoo 19:
+                name="action_detailed_operations", membuka Detailed
+                Operations). Kita cukup ganti method Python yang
+                dipanggil; icon, label "Moves", posisi, dan class tetap
+                sama seperti bawaan, sehingga tampilan tombol tidak
+                berubah, hanya behavior klik-nya.
+            -->
+            <xpath expr="//button[@name='action_detailed_operations']" position="attributes">
+                <attribute name="name">action_view_moves_history_karoseri</attribute>
+                <attribute name="help">Moves History (difilter berdasarkan produk pada receipt ini)</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='button_validate']" position="after">
+                <button name="action_print_karoseri_lpb" type="object"
+                        string="Cetak LPB"
+                        invisible="picking_type_code != 'incoming' or state != 'done'"/>
+                <button name="action_print_karoseri_retur" type="object"
+                        string="Cetak Retur"
+                        invisible="not return_id or state != 'done'"/>
+            </xpath>
+
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="karoseri_lpb_number" invisible="not karoseri_lpb_number"/>
+                <field name="karoseri_pr_id" invisible="not karoseri_pr_id"/>
+                <field name="karoseri_retur_number" invisible="not karoseri_retur_number"/>
+            </xpath>
+
+            <xpath expr="//page[@name='note']" position="before">
+                <page string="Info Penerimaan (LPB)" name="karoseri_lpb"
+                      invisible="picking_type_code != 'incoming'">
+                    <group>
+                        <field name="karoseri_received_by"/>
+                        <field name="karoseri_lpb_note"/>
+                    </group>
+                </page>
+                <page string="Info Retur" name="karoseri_retur"
+                      invisible="not return_id">
+                    <group>
+                        <field name="return_id" readonly="1"/>
+                        <field name="karoseri_retur_reason"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_karoseri_stock_picking_list_inherit" model="ir.ui.view">
+        <field name="name">stock.picking.list.karoseri.lpb</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="karoseri_lpb_number" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!--
+        List view khusus untuk "Moves History" yang dibuka dari smart
+        button "Moves" pada LPB (lihat
+        stock_picking.action_view_moves_history_karoseri). Sama seperti
+        list bawaan Odoo (Date, Reference, Product, From, To, Quantity,
+        Status) ditambah 1 kolom baru "IN/OUT" agar arah pergerakan
+        stock langsung terlihat tanpa perlu membaca Reference satu-satu.
+    -->
+    <record id="view_move_line_list_moves_history_karoseri" model="ir.ui.view">
+        <field name="name">stock.move.line.list.moves.history.karoseri</field>
+        <field name="model">stock.move.line</field>
+        <field name="arch" type="xml">
+            <list string="Moves History" create="false" edit="false" delete="false"
+                  default_order="date desc">
+                <field name="date"/>
+                <field name="reference"/>
+                <field name="karoseri_move_direction" string="IN/OUT" widget="badge"
+                       decoration-success="karoseri_move_direction == 'in'"
+                       decoration-danger="karoseri_move_direction == 'out'"
+                       decoration-info="karoseri_move_direction == 'internal'"/>
+                <field name="product_id"/>
+                <field name="location_id" string="From"/>
+                <field name="location_dest_id" string="To"/>
+                <field name="quantity" string="Quantity" sum="Quantity"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state in ('assigned', 'partially_available')"
+                       decoration-muted="state in ('draft', 'waiting', 'confirmed')"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+        View khusus (mode="primary") yang HANYA dipakai oleh action LPB &
+        Retur di bawah, agar tombol "New" hilang tanpa mempengaruhi
+        form/list stock.picking bawaan di menu Inventory (Receipts,
+        Deliveries, dst). Semua kustomisasi dari
+        view_karoseri_stock_picking_form_inherit / list_inherit tetap
+        ikut diwarisi karena parent-nya sama.
+    -->
+    <record id="view_karoseri_stock_picking_form_readonly" model="ir.ui.view">
+        <field name="name">stock.picking.form.karoseri.readonly.create</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="create">false</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_karoseri_stock_picking_list_readonly" model="ir.ui.view">
+        <field name="name">stock.picking.list.karoseri.readonly.create</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="create">false</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_karoseri_lpb_picking" model="ir.actions.act_window">
+        <field name="name">LPB (Penerimaan Barang)</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_code', '=', 'incoming'), ('purchase_id', '!=', False)]</field>
+        <field name="context">{'search_default_done': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_karoseri_stock_picking_list_readonly')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_karoseri_stock_picking_form_readonly')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada Laporan Penerimaan Barang (LPB)
+            </p>
+            <p>
+                LPB otomatis muncul di sini setiap kali penerimaan barang dari
+                supplier (hasil PO) divalidasi di Inventory.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_karoseri_retur_picking" model="ir.actions.act_window">
+        <field name="name">Retur Pembelian</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('return_id', '!=', False), ('return_id.purchase_id', '!=', False)]</field>
+        <field name="context">{'search_default_done': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_karoseri_stock_picking_list_readonly')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_karoseri_stock_picking_form_readonly')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada Retur Pembelian
+            </p>
+            <p>
+                Retur muncul di sini setiap kali dibuat transfer "Return" atas
+                sebuah LPB (penerimaan barang dari supplier) di Inventory.
+            </p>
+        </field>
+    </record>
+
+</odoo>

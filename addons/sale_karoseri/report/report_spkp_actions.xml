@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_spkp" model="ir.actions.report">
+        <field name="name">SPKP</field>
+        <field name="model">sale.order.spkp</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sale_karoseri.report_spkp_document</field>
+        <field name="report_file">sale_karoseri.report_spkp_document</field>
+        <field name="print_report_name">'SPKP - %s' % (object.nomor_spkp or object.wo_id.nomor_wo or object.sale_order_id.name)</field>
+        <field name="paperformat_id" ref="paperformat_karoseri"/>
+        <field name="binding_model_id" ref="model_sale_order_spkp"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

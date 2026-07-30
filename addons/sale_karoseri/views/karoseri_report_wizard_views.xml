@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_karoseri_report_wizard_form" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.form</field>
+        <field name="model">karoseri.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Laporan Karoseri">
+                <field name="report_type" invisible="1"/>
+                <group>
+                    <group string="Filter Tanggal (Penawaran)">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group string="Filter Lainnya">
+                        <field name="partner_id"/>
+                        <field name="state" string="Status Penawaran"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert">
+                    Filter Tanggal, Customer, dan Status mengacu pada data Penawaran
+                    (Sale Order) terkait, sesuai relasi yang sudah ada
+                    (Penawaran → SPK → WO → SPKP). Klik "Preview" untuk membuka
+                    halaman List hasil filter (bisa di-scroll, di-cari, dan
+                    dipilih barisnya untuk export), atau langsung
+                    "Export Semua Data" untuk export semuanya tanpa memilah.
+                </div>
+
+                <footer>
+                    <button name="action_preview" type="object"
+                            string="Preview" class="btn-primary" icon="fa-list"/>
+                    <button name="action_export_excel" type="object"
+                            string="Export Semua Data" class="btn-secondary" icon="fa-file-excel-o"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================================================================
+         Halaman List Preview (per jenis laporan): list + search view
+         untuk karoseri.report.wizard.line. Ini yang dibuka lewat tombol
+         "Preview" pada form filter di atas, ganti popup lama supaya
+         kalau datanya banyak (100+ baris) enak di-scroll & dicari lewat
+         kotak Search bawaan Odoo (pager otomatis, tidak perlu load semua
+         sekaligus).
+         ================================================================ -->
+
+    <!-- Laporan Penawaran -->
+    <record id="view_karoseri_report_wizard_line_list_penawaran" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.list.penawaran</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <list string="Preview Laporan Penawaran" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_export_selected" type="object"
+                            string="Export Data Terpilih ke Excel"
+                            class="btn-primary" icon="fa-file-excel-o"/>
+                </header>
+                <field name="col1" string="Nomor Penawaran"/>
+                <field name="col2" string="Tanggal Penawaran"/>
+                <field name="col3" string="Customer"/>
+                <field name="col4" string="Salesperson"/>
+                <field name="col5" string="Jenis Karoseri"/>
+                <field name="col6" string="Jumlah Unit"/>
+                <field name="col7" string="Grand Total"/>
+                <field name="col8" string="Status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_report_wizard_line_search_penawaran" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.search.penawaran</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <search string="Cari Preview Laporan Penawaran">
+                <field name="col1" string="Nomor Penawaran" filter_domain="[('col1','ilike',self)]"/>
+                <field name="col3" string="Customer" filter_domain="[('col3','ilike',self)]"/>
+                <field name="col4" string="Salesperson" filter_domain="[('col4','ilike',self)]"/>
+                <field name="col5" string="Jenis Karoseri" filter_domain="[('col5','ilike',self)]"/>
+                <field name="col8" string="Status" filter_domain="[('col8','ilike',self)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Laporan SPK -->
+    <record id="view_karoseri_report_wizard_line_list_spk" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.list.spk</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <list string="Preview Laporan SPK" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_export_selected" type="object"
+                            string="Export Data Terpilih ke Excel"
+                            class="btn-primary" icon="fa-file-excel-o"/>
+                </header>
+                <field name="col1" string="Nomor Penawaran"/>
+                <field name="col2" string="Tanggal Penawaran"/>
+                <field name="col3" string="Customer"/>
+                <field name="col4" string="Nomor SPK"/>
+                <field name="col5" string="Tanggal SPK"/>
+                <field name="col6" string="Jenis Karoseri"/>
+                <field name="col7" string="Jumlah Unit"/>
+                <field name="col8" string="Grand Total SPK"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_report_wizard_line_search_spk" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.search.spk</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <search string="Cari Preview Laporan SPK">
+                <field name="col1" string="Nomor Penawaran" filter_domain="[('col1','ilike',self)]"/>
+                <field name="col3" string="Customer" filter_domain="[('col3','ilike',self)]"/>
+                <field name="col4" string="Nomor SPK" filter_domain="[('col4','ilike',self)]"/>
+                <field name="col6" string="Jenis Karoseri" filter_domain="[('col6','ilike',self)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Laporan WO -->
+    <record id="view_karoseri_report_wizard_line_list_wo" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.list.wo</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <list string="Preview Laporan WO" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_export_selected" type="object"
+                            string="Export Data Terpilih ke Excel"
+                            class="btn-primary" icon="fa-file-excel-o"/>
+                </header>
+                <field name="col1" string="Nomor Penawaran"/>
+                <field name="col2" string="Nomor SPK"/>
+                <field name="col3" string="Nomor WO"/>
+                <field name="col4" string="Tanggal WO"/>
+                <field name="col5" string="Unit Ke"/>
+                <field name="col6" string="Customer"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_report_wizard_line_search_wo" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.search.wo</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <search string="Cari Preview Laporan WO">
+                <field name="col1" string="Nomor Penawaran" filter_domain="[('col1','ilike',self)]"/>
+                <field name="col2" string="Nomor SPK" filter_domain="[('col2','ilike',self)]"/>
+                <field name="col3" string="Nomor WO" filter_domain="[('col3','ilike',self)]"/>
+                <field name="col6" string="Customer" filter_domain="[('col6','ilike',self)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Laporan SPKP -->
+    <record id="view_karoseri_report_wizard_line_list_spkp" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.list.spkp</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <list string="Preview Laporan SPKP" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_export_selected" type="object"
+                            string="Export Data Terpilih ke Excel"
+                            class="btn-primary" icon="fa-file-excel-o"/>
+                </header>
+                <field name="col1" string="Nomor Penawaran"/>
+                <field name="col2" string="Nomor SPK"/>
+                <field name="col3" string="Nomor WO"/>
+                <field name="col4" string="Nomor SPKP"/>
+                <field name="col5" string="Tanggal SPKP"/>
+                <field name="col6" string="Nama Pemborong"/>
+                <field name="col7" string="Jangka Waktu (hari)"/>
+                <field name="col8" string="Grand Total SPKP"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_report_wizard_line_search_spkp" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.search.spkp</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <search string="Cari Preview Laporan SPKP">
+                <field name="col1" string="Nomor Penawaran" filter_domain="[('col1','ilike',self)]"/>
+                <field name="col2" string="Nomor SPK" filter_domain="[('col2','ilike',self)]"/>
+                <field name="col4" string="Nomor SPKP" filter_domain="[('col4','ilike',self)]"/>
+                <field name="col6" string="Nama Pemborong" filter_domain="[('col6','ilike',self)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Laporan Gabungan -->
+    <record id="view_karoseri_report_wizard_line_list_gabungan" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.list.gabungan</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <list string="Preview Laporan Gabungan" create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_export_selected" type="object"
+                            string="Export Data Terpilih ke Excel"
+                            class="btn-primary" icon="fa-file-excel-o"/>
+                </header>
+                <field name="col1" string="Nomor Penawaran"/>
+                <field name="col2" string="Tanggal Penawaran"/>
+                <field name="col3" string="Customer"/>
+                <field name="col4" string="Nomor SPK"/>
+                <field name="col5" string="Tanggal SPK"/>
+                <field name="col6" string="Nomor WO"/>
+                <field name="col7" string="Tanggal WO"/>
+                <field name="col8" string="Nomor SPKP"/>
+                <field name="col9" string="Tanggal SPKP"/>
+                <field name="col10" string="Status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_report_wizard_line_search_gabungan" model="ir.ui.view">
+        <field name="name">karoseri.report.wizard.line.search.gabungan</field>
+        <field name="model">karoseri.report.wizard.line</field>
+        <field name="arch" type="xml">
+            <search string="Cari Preview Laporan Gabungan">
+                <field name="col1" string="Nomor Penawaran" filter_domain="[('col1','ilike',self)]"/>
+                <field name="col3" string="Customer" filter_domain="[('col3','ilike',self)]"/>
+                <field name="col4" string="Nomor SPK" filter_domain="[('col4','ilike',self)]"/>
+                <field name="col6" string="Nomor WO" filter_domain="[('col6','ilike',self)]"/>
+                <field name="col8" string="Nomor SPKP" filter_domain="[('col8','ilike',self)]"/>
+                <field name="col10" string="Status" filter_domain="[('col10','ilike',self)]"/>
+            </search>
+        </field>
+    </record>
+
+
+    <!-- ================================================================
+         Actions filter wizard (tetap popup kecil, hanya untuk pilih
+         filter lalu klik "Preview" / "Export Semua Data").
+         ================================================================ -->
+
+    <record id="action_karoseri_report_penawaran" model="ir.actions.act_window">
+        <field name="name">Laporan Penawaran</field>
+        <field name="res_model">karoseri.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_karoseri_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'penawaran'}</field>
+    </record>
+
+    <record id="action_karoseri_report_spk" model="ir.actions.act_window">
+        <field name="name">Laporan SPK</field>
+        <field name="res_model">karoseri.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_karoseri_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'spk'}</field>
+    </record>
+
+    <record id="action_karoseri_report_wo" model="ir.actions.act_window">
+        <field name="name">Laporan WO</field>
+        <field name="res_model">karoseri.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_karoseri_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'wo'}</field>
+    </record>
+
+    <record id="action_karoseri_report_spkp" model="ir.actions.act_window">
+        <field name="name">Laporan SPKP</field>
+        <field name="res_model">karoseri.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_karoseri_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'spkp'}</field>
+    </record>
+
+    <record id="action_karoseri_report_gabungan" model="ir.actions.act_window">
+        <field name="name">Laporan Gabungan</field>
+        <field name="res_model">karoseri.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_karoseri_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_type': 'gabungan'}</field>
+    </record>
+
+</odoo>

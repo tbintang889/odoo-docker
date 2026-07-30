@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_karoseri_report_root"
+              name="Laporan Karoseri"
+              parent="sale.sale_menu_root"
+              sequence="90"/>
+
+    <menuitem id="menu_karoseri_report_penawaran"
+              name="Laporan Penawaran"
+              parent="menu_karoseri_report_root"
+              action="action_karoseri_report_penawaran"
+              sequence="10"/>
+
+    <menuitem id="menu_karoseri_report_spk"
+              name="Laporan SPK"
+              parent="menu_karoseri_report_root"
+              action="action_karoseri_report_spk"
+              sequence="20"/>
+
+    <menuitem id="menu_karoseri_report_wo"
+              name="Laporan WO"
+              parent="menu_karoseri_report_root"
+              action="action_karoseri_report_wo"
+              sequence="30"/>
+
+    <menuitem id="menu_karoseri_report_spkp"
+              name="Laporan SPKP"
+              parent="menu_karoseri_report_root"
+              action="action_karoseri_report_spkp"
+              sequence="40"/>
+
+    <menuitem id="menu_karoseri_report_gabungan"
+              name="Laporan Gabungan"
+              parent="menu_karoseri_report_root"
+              action="action_karoseri_report_gabungan"
+              sequence="50"/>
+
+</odoo>

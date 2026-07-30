@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_karoseri_lpb" model="ir.actions.report">
+        <field name="name">Laporan Penerimaan Barang (LPB)</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">purchase_karoseri.report_karoseri_lpb_document</field>
+        <field name="report_file">purchase_karoseri.report_karoseri_lpb_document</field>
+        <field name="print_report_name">'LPB - %s' % (object.karoseri_lpb_number or object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_karoseri_lpb_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <h2 class="text-center mb-4">
+                            LAPORAN PENERIMAAN BARANG (LPB)
+                        </h2>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>No. LPB:</strong>
+                                <span t-field="o.karoseri_lpb_number"/><br/>
+                                <strong>No. Penerimaan:</strong>
+                                <span t-field="o.name"/><br/>
+                                <strong>Tanggal Terima:</strong>
+                                <span t-field="o.date_done"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <strong>No. PO:</strong>
+                                <span t-field="o.purchase_id.name"/><br/>
+                                <strong>No. PR:</strong>
+                                <span t-field="o.karoseri_pr_id.name"/><br/>
+                                <strong>Supplier:</strong>
+                                <span t-field="o.partner_id.name"/><br/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-bordered o_table">
+                            <thead>
+                                <tr style="background-color: #f2f2f2;">
+                                    <th class="text-center" style="width: 5%;">No</th>
+                                    <th>Barang</th>
+                                    <th>Deskripsi</th>
+                                    <th class="text-end" style="width: 10%;">Qty PO</th>
+                                    <th class="text-end" style="width: 12%;">Qty Diterima</th>
+                                    <th style="width: 10%;">Satuan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o.move_ids.filtered(lambda m: m.state != 'cancel')"
+                                   t-as="move">
+                                    <tr>
+                                        <td class="text-center">
+                                            <span t-esc="move_index + 1"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="move.product_id.display_name"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="move.description_picking"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="move.product_uom_qty"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-field="move.quantity"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="move.product_uom.name"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="mt-3" t-if="o.karoseri_lpb_note">
+                            <strong>Catatan Penerimaan:</strong>
+                            <p t-field="o.karoseri_lpb_note"/>
+                        </div>
+
+                        <div class="row mt-5 text-center">
+                            <div class="col-4">
+                                <p>Diperiksa Oleh,</p>
+                                <br/><br/><br/>
+                                <p>( ..................................... )</p>
+                            </div>
+                            <div class="col-4">
+                                <p>Diterima Oleh,</p>
+                                <br/><br/><br/>
+                                <p>
+                                    <span t-field="o.karoseri_received_by.name"/>
+                                </p>
+                            </div>
+                            <div class="col-4">
+                                <p>Mengetahui,</p>
+                                <br/><br/><br/>
+                                <p>( ..................................... )</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

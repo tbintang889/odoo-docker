@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sale_order_wo_list" model="ir.ui.view">
+        <field name="name">sale.order.wo.list</field>
+        <field name="model">sale.order.wo</field>
+        <field name="arch" type="xml">
+            <list string="WO">
+                <field name="spk_id"/>
+                <field name="product_id"/>
+                <field name="unit_ke"/>
+                <field name="nomor_wo"/>
+                <field name="spkp_count" string="Jml SPKP"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sale_order_wo_form" model="ir.ui.view">
+        <field name="name">sale.order.wo.form</field>
+        <field name="model">sale.order.wo</field>
+        <field name="arch" type="xml">
+            <form string="WO">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_spkp" type="object"
+                                class="oe_stat_button" icon="fa-users"
+                                invisible="not spkp_ids">
+                            <field name="spkp_count" widget="statinfo" string="SPKP"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Info WO">
+                            <field name="spk_id" readonly="1"/>
+                            <field name="sale_order_id" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="unit_ke"/>
+                            <field name="nomor_wo"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="catatan_tambahan_wo" placeholder="Catatan tambahan untuk WO ini..."/>
+                    </group>
+                    <notebook>
+                        <page string="SPKP (Pemborong)" name="spkp_wo">
+                            <div class="oe_button_box" name="button_box_spkp">
+                                <button name="action_add_spkp" type="object"
+                                        class="btn-secondary" string="Tambah SPKP (Pemborong Baru)"/>
+                            </div>
+                            <div class="alert alert-info d-flex align-items-start mb-2" role="alert" style="gap: 8px;">
+                                <i class="fa fa-info-circle mt-1" title="Info"/>
+                                <span>
+                                    Satu WO dapat memiliki beberapa SPKP apabila pekerjaan dibagi ke
+                                    beberapa mandor/pemborong untuk bagian yang berbeda. Gunakan tombol
+                                    di atas untuk membuat SPKP baru, atau klik salah satu baris di bawah
+                                    untuk mengedit SPKP yang sudah ada.
+                                </span>
+                            </div>
+                            <field name="spkp_ids">
+                                <list create="false">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="nomor_spkp"/>
+                                    <field name="nama_pemborong"/>
+                                    <field name="jangka_waktu_spkp"/>
+                                    <field name="grand_total_spkp"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

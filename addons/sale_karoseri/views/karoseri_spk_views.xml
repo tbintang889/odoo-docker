@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_karoseri_spk_list" model="ir.ui.view">
+        <field name="name">karoseri.spk.list</field>
+        <field name="model">karoseri.spk</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="nomor_spk"/>
+                <field name="sale_order_id"/>
+                <field name="partner_id"/>
+                <field name="jumlah_unit"/>
+                <field name="wo_count" string="WO"/>
+                <field name="grand_total_spk" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_spk_form" model="ir.ui.view">
+        <field name="name">karoseri.spk.form</field>
+        <field name="model">karoseri.spk</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_wo" type="object"
+                            string="Generate WO per Unit" class="btn-primary"
+                            help="Buat WO otomatis sejumlah Jumlah Unit (WO1, WO2, ...)"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_wo" type="object"
+                                class="oe_stat_button" icon="fa-list-alt">
+                            <field name="wo_count" widget="statinfo" string="WO"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Info SPK">
+                            <field name="sale_order_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="nomor_spk"/>
+                            <field name="tanggal_surat_display" readonly="1"/>
+                        </group>
+                        <group string="Nilai">
+                            <field name="jumlah_unit"/>
+                            <field name="harga_unit"/>
+                            <field name="total_spk" readonly="1"/>
+                            <field name="ppn_percentage"/>
+                            <field name="ppn_amount_spk" readonly="1"/>
+                            <field name="grand_total_spk" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Dimensi">
+                        <field name="panjang"/>
+                        <field name="lebar"/>
+                        <field name="tinggi"/>
+                        <field name="warna"/>
+                    </group>
+                    <group string="Body Struktur (Detail)">
+                        <group>
+                            <field name="lantai"/>
+                            <field name="dinding"/>
+                            <field name="chasis_longmember"/>
+                            <field name="cross_member"/>
+                            <field name="side_member"/>
+                        </group>
+                        <group>
+                            <field name="pilar_tiang"/>
+                            <field name="cover_atas"/>
+                            <field name="pintu_belakang"/>
+                            <field name="kunci_pintu"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="catatan_spk" placeholder="Contoh: Repair Wingbox, Repair Pintu, W 9521 UQ"/>
+                    </group>
+                    <notebook>
+                        <page string="Work Order (WO)" name="wo_page">
+                            <field name="wo_ids">
+                                <list editable="bottom">
+                                    <field name="sequence_unit"/>
+                                    <field name="nomor_wo"/>
+                                    <field name="spkp_count" string="SPKP"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tanda Tangan" name="ttd_page">
+                            <group>
+                                <field name="perusahaan_nama_custom"/>
+                                <field name="ttd_kiri_nama"/>
+                                <field name="ttd_kanan_nama"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_karoseri_spk" model="ir.actions.act_window">
+        <field name="name">SPK (Kontrak)</field>
+        <field name="res_model">karoseri.spk</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

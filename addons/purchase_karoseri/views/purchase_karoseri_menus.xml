@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_karoseri_purchase_request"
+              name="PR (Permintaan Pembelian)"
+              parent="purchase.menu_purchase_root"
+              action="action_karoseri_purchase_request"
+              sequence="1"/>
+
+    <menuitem id="menu_karoseri_lpb_picking"
+              name="LPB (Penerimaan Barang)"
+              parent="purchase.menu_purchase_root"
+              action="action_karoseri_lpb_picking"
+              sequence="2"/>
+
+    <menuitem id="menu_karoseri_ttf"
+              name="TTF (Tanda Terima Faktur)"
+              parent="purchase.menu_purchase_root"
+              action="action_karoseri_ttf"
+              sequence="3"/>
+
+    <menuitem id="menu_karoseri_retur_picking"
+              name="Retur Pembelian"
+              parent="purchase.menu_purchase_root"
+              action="action_karoseri_retur_picking"
+              sequence="4"/>
+
+</odoo>

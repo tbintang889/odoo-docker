@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sale_order_spk_list" model="ir.ui.view">
+        <field name="name">sale.order.spk.list</field>
+        <field name="model">sale.order.spk</field>
+        <field name="arch" type="xml">
+            <list string="SPK">
+                <field name="sequence" widget="handle"/>
+                <field name="sale_order_id"/>
+                <field name="order_line_id"/>
+                <field name="product_id"/>
+                <field name="nomor_spk"/>
+                <field name="jumlah_unit"/>
+                <field name="harga_unit"/>
+                <field name="total_karoseri"/>
+                <field name="grand_total_spk"/>
+                <field name="wo_count" string="Jml WO"/>
+                <field name="spkp_count" string="Jml SPKP"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sale_order_spk_form" model="ir.ui.view">
+        <field name="name">sale.order.spk.form</field>
+        <field name="model">sale.order.spk</field>
+        <field name="arch" type="xml">
+            <form string="SPK">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_generate_wo" type="object"
+                                class="btn-secondary" string="Buat WO per Unit"/>
+                        <button name="action_view_wo" type="object"
+                                class="oe_stat_button" icon="fa-wrench"
+                                invisible="not wo_ids">
+                            <field name="wo_count" widget="statinfo" string="WO"/>
+                        </button>
+                        <button name="action_view_spkp" type="object"
+                                class="oe_stat_button" icon="fa-users"
+                                invisible="not spkp_count">
+                            <field name="spkp_count" widget="statinfo" string="SPKP"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group string="Info SPK">
+                            <field name="sale_order_id" readonly="1"/>
+                            <field name="order_line_id"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="nomor_spk"/>
+                            <field name="nomor_wo_base"/>
+                            <field name="jenis_karoseri"/>
+                            <field name="jumlah_unit"/>
+                            <field name="harga_unit"/>
+                            <field name="total_karoseri" readonly="1"/>
+                            <field name="ppn_percentage"/>
+                            <field name="ppn_amount_spk" readonly="1"/>
+                            <field name="grand_total_spk" readonly="1"/>
+                        </group>
+                        <group string="Dimensi &amp; Data Teknik">
+                            <field name="model_kendaraan"/>
+                            <field name="type_kendaraan"/>
+                            <field name="kapasitas"/>
+                            <field name="twistlock"/>
+                            <field name="panjang"/>
+                            <field name="lebar"/>
+                            <field name="tinggi"/>
+                            <field name="warna"/>
+                        </group>
+                    </group>
+                    <group string="Body Struktur (Detail)">
+                        <group>
+                            <field name="lantai"/>
+                            <field name="dinding"/>
+                            <field name="chasis_longmember"/>
+                            <field name="cross_member"/>
+                            <field name="side_member"/>
+                        </group>
+                        <group>
+                            <field name="pilar_tiang"/>
+                            <field name="cover_atas"/>
+                            <field name="pintu_belakang"/>
+                            <field name="kunci_pintu"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="catatan_spk" placeholder="Contoh: Repair Wingbox, Repair Pintu, W 9521 UQ"/>
+                    </group>
+                    <separator string="Daftar WO (per Unit)"/>
+                    <field name="wo_ids">
+                        <list create="false">
+                            <field name="unit_ke"/>
+                            <field name="nomor_wo"/>
+                            <field name="catatan_tambahan_wo"/>
+                        </list>
+                        <form>
+                            <group>
+                                <field name="unit_ke"/>
+                                <field name="nomor_wo"/>
+                                <field name="catatan_tambahan_wo"/>
+                            </group>
+                        </form>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

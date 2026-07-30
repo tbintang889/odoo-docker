@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sale_order_spkp_line_user,sale.order.spkp.line.user,model_sale_order_spkp_line,base.group_user,1,1,1,1
+access_sale_order_spk_user,sale.order.spk.user,model_sale_order_spk,base.group_user,1,1,1,1
+access_sale_order_wo_user,sale.order.wo.user,model_sale_order_wo,base.group_user,1,1,1,1
+access_sale_order_spkp_user,sale.order.spkp.user,model_sale_order_spkp,base.group_user,1,1,1,1
+access_sale_order_mandor_user,sale.order.mandor.user,model_sale_order_mandor,base.group_user,1,1,1,1
+access_karoseri_report_wizard_user,karoseri.report.wizard.user,model_karoseri_report_wizard,base.group_user,1,1,1,1
+access_karoseri_report_wizard_line_user,karoseri.report.wizard.line.user,model_karoseri_report_wizard_line,base.group_user,1,1,1,1

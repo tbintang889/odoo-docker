@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_spk_document">
+      <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="doc">
+            <t t-set="o" t-value="doc"/>
+
+            <style>
+                .spk-doc {
+                    font-family: Calibri, Candara, 'Segoe UI', Arial, sans-serif;
+                    font-size: 12.5px;
+                    line-height: 1.35;
+                    color: #000000;
+                }
+                .spk-doc .kop-table {
+                    width: 100%;
+                    border-bottom: 3px solid #000;
+                    padding-bottom: 8px;
+                    margin-bottom: 14px;
+                    border-collapse: collapse;
+                }
+                .spk-doc .kop-table td { vertical-align: middle; }
+                .spk-doc .logo-cell { width: 90px; }
+                .spk-doc .logo-cell img { max-height: 80px; max-width: 80px; }
+                .spk-doc .company-name {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 25px;
+                    font-weight: 800;
+                    color: #b3000c;
+                    letter-spacing: 0.3px;
+                    text-align: center;
+                }
+                .spk-doc .company-tagline {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-weight: bold;
+                    font-size: 11px;
+                    color: #16247d;
+                    text-align: center;
+                    margin-top: 2px;
+                    letter-spacing: 0.3px;
+                }
+                .spk-doc .company-address {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 10px;
+                    color: #16247d;
+                    font-weight: bold;
+                    text-align: center;
+                    margin-top: 2px;
+                }
+                .spk-doc h1.title {
+                    text-align: center;
+                    text-decoration: underline;
+                    font-size: 15px;
+                    margin: 0 0 2px 0;
+                }
+                .spk-doc .spk-number {
+                    text-align: center;
+                    margin: 0 0 12px 0;
+                }
+                .spk-doc p { margin: 4px 0; }
+                .spk-doc table.field-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 1px 0;
+                }
+                .spk-doc table.field-table td { padding: 1px 0; vertical-align: top; }
+                .spk-doc .label-col { width: 175px; }
+                .spk-doc .label-col-right { width: 160px; }
+                .spk-doc .section-heading { font-weight: bold; margin: 8px 0 2px 0; }
+                .spk-doc .grand-total-row td {
+                    font-weight: bold;
+                    padding-top: 3px !important;
+                }
+                .spk-doc .dua-kolom td { padding: 1px 6px 1px 0; }
+                .spk-doc .sub-heading {
+                    font-weight: bold;
+                    text-decoration: underline;
+                }
+                .spk-doc .sign-table {
+                    width: 100%;
+                    margin-top: 30px;
+                    border-collapse: collapse;
+                    text-align: center;
+                }
+                .spk-doc .sign-table .role { font-weight: bold; }
+                .spk-doc .sign-space { height: 55px; }
+                .spk-doc .sign-name { text-decoration: underline; }
+            </style>
+
+            <div class="page spk-doc">
+
+                <!-- KOP SURAT -->
+                <table class="kop-table">
+                    <tr>
+                        <td class="logo-cell">
+                            <img t-if="doc.sale_order_id.company_id.logo"
+                                 t-att-src="image_data_uri(doc.sale_order_id.company_id.logo)"/>
+                        </td>
+                        <td>
+                            <div class="company-name"><span t-esc="doc.sale_order_id.company_id.name"/></div>
+                            <t t-set="tagline_lines" t-value="doc.sale_order_id.company_id._get_tagline_display().split('\n')"/>
+                            <div t-foreach="tagline_lines" t-as="tagline_line" class="company-tagline">
+                                <span t-esc="tagline_line"/>
+                            </div>
+                            <div t-if="doc.sale_order_id.company_id.karoseri_workshop_address" class="company-address">
+                                WORKSHOP <span t-esc="doc.sale_order_id.company_id.karoseri_workshop_address"/>
+                            </div>
+                            <div class="company-address">
+                                Telepon/WA: <span t-esc="doc.sale_order_id.company_id.phone"/>
+                            </div>
+                            <div class="company-address" t-if="doc.sale_order_id.company_id.website or doc.sale_order_id.company_id.email">
+                                <t t-if="doc.sale_order_id.company_id.website">Website: <span t-esc="doc.sale_order_id.company_id.website"/></t>
+                                <t t-if="doc.sale_order_id.company_id.website and doc.sale_order_id.company_id.email"> | </t>
+                                <t t-if="doc.sale_order_id.company_id.email">Email: <span t-esc="doc.sale_order_id.company_id.email"/></t>
+                            </div>
+                        </td>
+                        <td class="logo-cell"></td>
+                    </tr>
+                </table>
+
+                <h1 class="title">SPK</h1>
+                <p class="spk-number" t-if="doc.nomor_spk"><span t-esc="doc.nomor_spk"/></p>
+
+                <p>Kami yang bertanda tangan dibawah ini,</p>
+
+                <table class="field-table">
+                    <tr>
+                        <td class="label-col">Perusahaan</td>
+                        <td>: <span t-esc="doc.sale_order_id.perusahaan_nama_custom or doc.sale_order_id.partner_id.name"/></td>
+                    </tr>
+                </table>
+
+                <p>Memberikan pekerjaan karoseri dengan spesifikasi dibawah ini :</p>
+
+                <table class="field-table">
+                    <tr><td class="label-col">Jenis Karoseri</td><td>: <span t-esc="doc.jenis_karoseri"/></td></tr>
+                    <tr><td>Jumlah Unit</td><td>: <span t-esc="doc.jumlah_unit"/></td></tr>
+                    <tr><td>Harga / Unit</td><td>: <span t-esc="doc._format_rupiah(doc.harga_unit)"/></td></tr>
+                    <tr><td>Total</td><td>: <span t-esc="doc._format_rupiah(doc.total_karoseri)"/> *</td></tr>
+                    <tr>
+                        <td>PPN (<span t-esc="doc._format_percent(doc.ppn_percentage)"/>%)</td>
+                        <td>: <span t-esc="doc._format_number_plain(doc.ppn_amount_spk)"/></td>
+                    </tr>
+                    <tr class="grand-total-row">
+                        <td>Grand Total</td>
+                        <td><span t-esc="doc._format_rupiah(doc.grand_total_spk)"/></td>
+                    </tr>
+                </table>
+
+                <table class="field-table dua-kolom" style="margin-top: 6px;">
+                    <tr>
+                        <td colspan="2" class="section-heading" style="margin:0;">(Data Teknik)</td>
+                        <td colspan="2" class="section-heading sub-heading" style="margin:0;">Body Struktur</td>
+                    </tr>
+                    <tr>
+                        <td class="label-col">Model</td><td>: <span t-esc="doc.model_kendaraan"/></td>
+                        <td class="label-col-right">Lantai</td><td>: <span t-esc="doc.lantai"/></td>
+                    </tr>
+                    <tr>
+                        <td>Panjang</td><td>: <span t-esc="doc.panjang"/></td>
+                        <td>Dinding</td><td>: <span t-esc="doc.dinding"/></td>
+                    </tr>
+                    <tr>
+                        <td>Lebar</td><td>: <span t-esc="doc.lebar"/></td>
+                        <td>Chasis / Longmember</td><td>: <span t-esc="doc.chasis_longmember"/></td>
+                    </tr>
+                    <tr>
+                        <td>Tinggi</td><td>: <span t-esc="doc.tinggi"/></td>
+                        <td>Cross Member</td><td>: <span t-esc="doc.cross_member"/></td>
+                    </tr>
+                    <tr>
+                        <td>Warna</td><td>: <span t-esc="doc.warna"/></td>
+                        <td>Side Member</td><td>: <span t-esc="doc.side_member"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="sub-heading">Hidroulic System</td>
+                        <td>Pilar/Tiang</td><td>: <span t-esc="doc.pilar_tiang"/></td>
+                    </tr>
+                    <tr>
+                        <td>Type</td><td>: <span t-esc="doc.type_kendaraan"/></td>
+                        <td>Cover Atas</td><td>: <span t-esc="doc.cover_atas"/></td>
+                    </tr>
+                    <tr>
+                        <td>Kapasitas</td><td>: <span t-esc="doc.kapasitas"/></td>
+                        <td>Pintu Belakang</td><td>: <span t-esc="doc.pintu_belakang"/></td>
+                    </tr>
+                    <tr>
+                        <td>Twistlock</td><td>: <span t-esc="doc.twistlock"/></td>
+                        <td>Kunci Pintu</td><td>: <span t-esc="doc.kunci_pintu"/></td>
+                    </tr>
+                </table>
+
+                <p t-if="doc.catatan_spk" style="margin-top: 8px;">
+                    Catatan : <span t-esc="doc.catatan_spk" t-options="{'widget': 'text'}"/>
+                </p>
+
+                <table class="field-table" style="margin-top: 6px;">
+                    <tr>
+                        <td class="label-col">Cara Pembayaran</td>
+                        <td>
+                            :<t t-if="doc.sale_order_id.dp_percentage"> DP <span t-esc="doc._format_percent(doc.sale_order_id.dp_percentage)"/>%</t>
+                            <t t-else=""> DP</t>
+                            Pada saat surat ini di tanda tangani.<br/>
+                            Pelunasan Dibayarkan Via
+                            <t t-if="doc.sale_order_id.rekening_pembayaran">
+                                <span style="font-weight: bold;" t-esc="doc.sale_order_id.rekening_pembayaran" t-options="{'widget': 'text'}"/>
+                            </t>
+                        </td>
+                    </tr>
+                </table>
+
+                <p style="margin-top: 14px;">
+                    <span t-esc="doc.sale_order_id.company_id.city or ''"/>, <span t-esc="doc.sale_order_id.tanggal_surat_display"/>
+                </p>
+                <p>Hormat kami,</p>
+
+                <table class="sign-table">
+                    <tr>
+                        <td style="width:50%;" class="role">Direktur</td>
+                        <td style="width:50%;" class="role">Menyetujui</td>
+                    </tr>
+                    <tr>
+                        <td class="sign-space">
+                            <img t-if="doc.sale_order_id.company_id.karoseri_signature"
+                                 t-att-src="image_data_uri(doc.sale_order_id.company_id.karoseri_signature)"
+                                 style="max-height: 55px; max-width: 145px;"/>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="sign-name"><span t-esc="doc.sale_order_id.ttd_kiri_nama or doc.sale_order_id.company_id.name"/></td>
+                        <td class="sign-name"><span t-esc="doc.sale_order_id.ttd_kanan_nama or doc.sale_order_id.partner_id.name"/></td>
+                    </tr>
+                </table>
+
+            </div>
+        </t>
+      </t>
+    </template>
+
+</odoo>

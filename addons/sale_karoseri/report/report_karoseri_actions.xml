@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_karoseri" model="report.paperformat">
+        <field name="name">Karoseri Compact A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">18</field>
+        <field name="margin_bottom">16</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_karoseri" model="ir.actions.report">
+        <field name="name">Surat Penawaran Karoseri</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sale_karoseri.report_karoseri_document</field>
+        <field name="report_file">sale_karoseri.report_karoseri_document</field>
+        <field name="print_report_name">'Surat Penawaran - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_karoseri"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

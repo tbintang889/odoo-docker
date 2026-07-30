@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_order_form_karoseri" model="ir.ui.view">
+        <field name="name">sale.order.form.karoseri</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_view_spk" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="not spk_ids">
+                    <field name="spk_count" widget="statinfo" string="SPK"/>
+                </button>
+                <button name="action_view_wo" type="object" class="oe_stat_button" icon="fa-wrench"
+                        invisible="not wo_ids">
+                    <field name="wo_count" widget="statinfo" string="WO"/>
+                </button>
+                <button name="action_view_spkp" type="object" class="oe_stat_button" icon="fa-users"
+                        invisible="not spkp_ids">
+                    <field name="spkp_count" widget="statinfo" string="SPKP"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Data Teknik Karoseri" name="data_teknik_karoseri">
+                    <group string="Nama Custom (berlaku di semua dokumen cetak: Surat Penawaran, SPK, WO)">
+                        <field name="perusahaan_nama_custom"
+                               placeholder="Terisi otomatis dari nama customer, bisa diedit bebas"/>
+                        <field name="ttd_kiri_nama"
+                               placeholder="Terisi otomatis dari Salesperson, bisa diedit bebas"/>
+                        <field name="ttd_kanan_nama"
+                               placeholder="Terisi otomatis dari nama customer, bisa diedit bebas"/>
+                    </group>
+                    <group>
+                        <group string="Pekerjaan">
+                            <field name="jenis_karoseri"/>
+                            <field name="jumlah_unit"/>
+                            <field name="harga_unit"/>
+                            <field name="total_karoseri" readonly="1"/>
+                            <field name="ppn_karoseri"/>
+                            <field name="grand_total_karoseri" readonly="1"/>
+                        </group>
+                        <group string="Data Teknik">
+                            <field name="model_kendaraan"/>
+                            <field name="type_kendaraan"/>
+                            <field name="kapasitas"/>
+                            <field name="twistlock"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="body_struktur" placeholder="Deskripsi / spesifikasi body struktur..."/>
+                    </group>
+                    <group>
+                        <group string="Kelengkapan &amp; Waktu">
+                            <field name="kelengkapan_surat"/>
+                            <field name="waktu_kerja"/>
+                        </group>
+                        <group string="Pembayaran">
+                            <field name="dp_percentage"/>
+                            <field name="rekening_pembayaran"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="keterangan_karoseri"/>
+                    </group>
+                </page>
+                <page string="SPK" name="spk_karoseri">
+                    <div class="oe_button_box" name="button_box_spk">
+                        <button name="action_generate_spk_per_product" type="object"
+                                class="btn-secondary"
+                                string="Buat SPK per Produk (Otomatis)"/>
+                    </div>
+                    <div class="alert alert-info d-flex align-items-start mt-2" role="alert" style="gap: 8px;">
+                        <i class="fa fa-info-circle mt-1" title="Info"/>
+                        <span>
+                            Tombol di atas membuat satu SPK otomatis untuk setiap produk pada Order
+                            Lines yang belum memiliki SPK. Klik salah satu baris untuk membuka detail
+                            SPK (dimensi, body struktur) dan membuat WO per unit.
+                        </span>
+                    </div>
+                    <field name="spk_ids">
+                        <list>
+                            <field name="sequence" widget="handle"/>
+                            <field name="order_line_id"/>
+                            <field name="product_id"/>
+                            <field name="nomor_spk"/>
+                            <field name="jumlah_unit"/>
+                            <field name="harga_unit"/>
+                            <field name="total_karoseri"/>
+                            <field name="grand_total_spk"/>
+                            <field name="wo_count" string="Jml WO"/>
+                            <field name="spkp_count" string="Jml SPKP"/>
+                        </list>
+                        <form>
+                            <sheet>
+                                <div class="oe_button_box">
+                                    <button name="action_generate_wo" type="object"
+                                            class="btn-secondary" string="Buat WO per Unit"/>
+                                    <button name="action_view_wo" type="object"
+                                            class="oe_stat_button" icon="fa-list-alt">
+                                        <field name="wo_count" widget="statinfo" string="WO"/>
+                                    </button>
+                                    <button name="action_view_spkp" type="object"
+                                            class="oe_stat_button" icon="fa-users"
+                                            invisible="not wo_ids">
+                                        <field name="spkp_count" widget="statinfo" string="SPKP"/>
+                                    </button>
+                                </div>
+                                <group>
+                                    <group string="Info SPK">
+                                        <field name="order_line_id"/>
+                                        <field name="product_id" readonly="1"/>
+                                        <field name="nomor_spk"/>
+                                        <field name="nomor_wo_base"/>
+                                        <field name="jenis_karoseri"/>
+                                        <field name="jumlah_unit"/>
+                                        <field name="harga_unit"/>
+                                        <field name="total_karoseri" readonly="1"/>
+                                        <field name="ppn_percentage"/>
+                                        <field name="ppn_amount_spk" readonly="1"/>
+                                        <field name="grand_total_spk" readonly="1"/>
+                                    </group>
+                                    <group string="Dimensi &amp; Data Teknik">
+                                        <field name="model_kendaraan"/>
+                                        <field name="type_kendaraan"/>
+                                        <field name="kapasitas"/>
+                                        <field name="twistlock"/>
+                                        <field name="panjang"/>
+                                        <field name="lebar"/>
+                                        <field name="tinggi"/>
+                                        <field name="warna"/>
+                                    </group>
+                                </group>
+                                <group string="Body Struktur (Detail)">
+                                    <group>
+                                        <field name="lantai"/>
+                                        <field name="dinding"/>
+                                        <field name="chasis_longmember"/>
+                                        <field name="cross_member"/>
+                                        <field name="side_member"/>
+                                    </group>
+                                    <group>
+                                        <field name="pilar_tiang"/>
+                                        <field name="cover_atas"/>
+                                        <field name="pintu_belakang"/>
+                                        <field name="kunci_pintu"/>
+                                    </group>
+                                </group>
+                                <group>
+                                    <field name="catatan_spk" placeholder="Contoh: Repair Wingbox, Repair Pintu, W 9521 UQ"/>
+                                </group>
+                                <separator string="Daftar WO (per Unit) - klik baris untuk buka detail &amp; kelola SPKP"/>
+                                <field name="wo_ids">
+                                    <list create="false">
+                                        <field name="unit_ke"/>
+                                        <field name="nomor_wo"/>
+                                        <field name="catatan_tambahan_wo"/>
+                                        <field name="spkp_count" string="Jml SPKP"/>
+                                    </list>
+                                </field>
+                            </sheet>
+                        </form>
+                    </field>
+                </page>
+                <page string="WO" name="wo_karoseri">
+                    <div class="alert alert-info d-flex align-items-start mb-2" role="alert" style="gap: 8px;">
+                        <i class="fa fa-info-circle mt-1" title="Info"/>
+                        <span>
+                            Tab ini menampilkan ringkasan seluruh WO dari semua SPK pada Quotation ini.
+                            WO dibuat melalui tombol "Buat WO per Unit" pada masing-masing baris SPK.
+                            Klik salah satu baris untuk membuka detail WO dan mengelola SPKP.
+                        </span>
+                    </div>
+                    <field name="wo_ids">
+                        <list create="false">
+                            <field name="spk_id" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="unit_ke"/>
+                            <field name="nomor_wo"/>
+                            <field name="catatan_tambahan_wo"/>
+                            <field name="spkp_count" string="Jml SPKP"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="SPKP" name="spkp_karoseri">
+                    <div class="alert alert-info d-flex align-items-start mb-2" role="alert" style="gap: 8px;">
+                        <i class="fa fa-info-circle mt-1" title="Info"/>
+                        <span>
+                            Tab ini menampilkan ringkasan seluruh SPKP (Surat Perintah Kerja Pemborong)
+                            pada Quotation ini. Setiap WO dapat memiliki beberapa SPKP, masing-masing
+                            mewakili satu mandor/pemborong untuk bagian pekerjaan tertentu. SPKP dikelola
+                            dari dalam form WO (tab WO &#8594; buka WO &#8594; tab SPKP). Klik salah satu
+                            baris untuk membuka detailnya.
+                        </span>
+                    </div>
+                    <field name="spkp_ids">
+                        <list create="0">
+                            <field name="wo_id"/>
+                            <field name="spk_id"/>
+                            <field name="nomor_spkp"/>
+                            <field name="nama_pemborong"/>
+                            <field name="jangka_waktu_spkp"/>
+                            <field name="grand_total_spkp"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_company_form_karoseri" model="ir.ui.view">
+        <field name="name">res.company.form.karoseri</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='street']" position="before">
+                <field name="karoseri_tagline" placeholder="Tagline kop surat, contoh: DUMP TRUK - FLAT/DROP/FIX SIDE - TANGKI - ..."/>
+                <field name="karoseri_workshop_address"/>
+                <field name="karoseri_signature" widget="image" class="oe_avatar"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

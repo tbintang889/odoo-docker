@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_purchase_order_form_karoseri" model="ir.ui.view">
+        <field name="name">purchase.order.form.karoseri</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_view_karoseri_pr" type="object"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="karoseri_pr_count == 0">
+                    <field name="karoseri_pr_count" widget="statinfo" string="PR"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <div class="alert alert-info d-flex align-items-center gap-2"
+                     role="alert"
+                     invisible="state not in ('draft', 'sent')">
+                    <strong class="me-2">Tambah item dari PR:</strong>
+                    <field name="karoseri_add_pr_id" nolabel="1"
+                           placeholder="Pilih PR yang sudah Disetujui..."
+                           style="min-width: 320px;"/>
+                    <button name="action_add_pr_lines" type="object"
+                            string="Tambah dari PR" class="btn-secondary ms-2"
+                            invisible="not karoseri_add_pr_id"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

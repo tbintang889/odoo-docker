@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_sale_order_spkp_list" model="ir.ui.view">
+        <field name="name">sale.order.spkp.list</field>
+        <field name="model">sale.order.spkp</field>
+        <field name="arch" type="xml">
+            <list string="SPKP">
+                <field name="wo_id"/>
+                <field name="spk_id"/>
+                <field name="nomor_spkp"/>
+                <field name="nama_pemborong"/>
+                <field name="jangka_waktu_spkp"/>
+                <field name="grand_total_spkp"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sale_order_spkp_form" model="ir.ui.view">
+        <field name="name">sale.order.spkp.form</field>
+        <field name="model">sale.order.spkp</field>
+        <field name="arch" type="xml">
+            <form string="SPKP">
+                <header>
+                    <button name="%(action_report_spkp)d" type="action"
+                            string="Cetak SPKP" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Info WO / SPK">
+                            <field name="wo_id" readonly="1"/>
+                            <field name="spk_id" readonly="1"/>
+                            <field name="sale_order_id" readonly="1"/>
+                        </group>
+                        <group string="Info Pemborong">
+                            <field name="nomor_spkp"/>
+                            <field name="mandor_id" placeholder="Pilih dari daftar Mandor / Pemborong..."/>
+                            <field name="alamat_pemborong"/>
+                            <field name="telepon_pemborong"/>
+                            <field name="jangka_waktu_spkp"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Data Teknik (Kiri)">
+                            <field name="model_spkp"/>
+                            <field name="panjang_dalam"/>
+                            <field name="lebar_dalam"/>
+                            <field name="tinggi_dalam"/>
+                            <field name="warna_karoseri_spkp"/>
+                        </group>
+                        <group string="Spesifikasi Kanan (isi bebas, tanpa label baku)">
+                            <field name="spek_kanan_1" string="Baris 1"/>
+                            <field name="spek_kanan_2" string="Baris 2"/>
+                            <field name="spek_kanan_3" string="Baris 3"/>
+                            <field name="spek_kanan_4" string="Baris 4"/>
+                            <field name="spek_kanan_5" string="Baris 5"/>
+                        </group>
+                    </group>
+                    <separator string="Item Pekerjaan"/>
+                    <field name="spkp_item_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="description"/>
+                            <field name="harga"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="grand_total_spkp" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="terbilang_spkp" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="supervisor_produksi_nama"/>
+                        <field name="catatan_tambahan_spkp"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_karoseri_root"
+              name="Karoseri"
+              parent="sale.sale_menu_root"
+              sequence="90"/>
+
+    <menuitem id="menu_karoseri_spk"
+              name="SPK (Kontrak)"
+              parent="menu_karoseri_root"
+              action="action_karoseri_spk"
+              sequence="10"/>
+
+    <menuitem id="menu_karoseri_wo"
+              name="Work Order (WO)"
+              parent="menu_karoseri_root"
+              action="action_karoseri_wo"
+              sequence="20"/>
+
+    <menuitem id="menu_karoseri_spkp"
+              name="SPKP (Per Mandor/Pemborong)"
+              parent="menu_karoseri_root"
+              action="action_karoseri_spkp"
+              sequence="30"/>
+
+</odoo>

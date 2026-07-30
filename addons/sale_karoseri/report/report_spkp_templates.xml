@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_spkp_document">
+      <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="doc">
+            <t t-set="o" t-value="doc"/>
+
+            <style>
+                .spkp-doc {
+                    font-family: Calibri, Candara, 'Segoe UI', Arial, sans-serif;
+                    font-size: 12.5px;
+                    line-height: 1.35;
+                    color: #000000;
+                }
+                .spkp-doc .kop-table {
+                    width: 100%;
+                    border-bottom: 3px solid #000;
+                    padding-bottom: 8px;
+                    margin-bottom: 14px;
+                    border-collapse: collapse;
+                }
+                .spkp-doc .kop-table td { vertical-align: middle; }
+                .spkp-doc .logo-cell { width: 90px; }
+                .spkp-doc .logo-cell img { max-height: 80px; max-width: 80px; }
+                .spkp-doc .company-name {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 25px;
+                    font-weight: 800;
+                    color: #b3000c;
+                    letter-spacing: 0.3px;
+                    text-align: center;
+                }
+                .spkp-doc .company-tagline {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-weight: bold;
+                    font-size: 11px;
+                    color: #16247d;
+                    text-align: center;
+                    margin-top: 2px;
+                    letter-spacing: 0.3px;
+                }
+                .spkp-doc .company-address {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 10px;
+                    color: #16247d;
+                    font-weight: bold;
+                    text-align: center;
+                    margin-top: 2px;
+                }
+                .spkp-doc h1.title {
+                    text-align: center;
+                    font-size: 14px;
+                    font-weight: bold;
+                    margin: 0 0 12px 0;
+                }
+                .spkp-doc p { margin: 3px 0; }
+                .spkp-doc table.field-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 1px 0;
+                }
+                .spkp-doc table.field-table td { padding: 1px 0; vertical-align: top; }
+                .spkp-doc .label-col { width: 160px; }
+                .spkp-doc .label-col-right { width: 155px; }
+                .spkp-doc .dua-kolom td { padding: 1px 6px 1px 0; }
+                .spkp-doc .section-heading {
+                    font-weight: bold;
+                    font-style: italic;
+                    text-decoration: underline;
+                    margin: 8px 0 3px 0;
+                }
+                .spkp-doc .item-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 4px 0;
+                    border: 1px solid #000;
+                }
+                .spkp-doc .item-table th, .spkp-doc .item-table td {
+                    border: 1px solid #000;
+                    padding: 3px 6px;
+                }
+                .spkp-doc .item-table th { text-align: center; font-weight: bold; }
+                .spkp-doc .item-table .col-no { width: 35px; text-align: center; }
+                .spkp-doc .item-table .col-harga { width: 130px; text-align: right; }
+                .spkp-doc .item-table .grand-total-row td { font-weight: bold; }
+                .spkp-doc .terbilang { font-style: italic; }
+                .spkp-doc .sign-table {
+                    width: 100%;
+                    margin-top: 26px;
+                    border-collapse: collapse;
+                    text-align: center;
+                }
+                .spkp-doc .sign-table .role { font-weight: bold; }
+                .spkp-doc .sign-space { height: 50px; }
+                .spkp-doc .sign-name { }
+            </style>
+
+            <div class="page spkp-doc">
+
+                <!-- KOP SURAT -->
+                <table class="kop-table">
+                    <tr>
+                        <td class="logo-cell">
+                            <img t-if="doc.sale_order_id.company_id.logo"
+                                 t-att-src="image_data_uri(doc.sale_order_id.company_id.logo)"/>
+                        </td>
+                        <td>
+                            <div class="company-name"><span t-esc="doc.sale_order_id.company_id.name"/></div>
+                            <t t-set="tagline_lines" t-value="doc.sale_order_id.company_id._get_tagline_display().split('\n')"/>
+                            <div t-foreach="tagline_lines" t-as="tagline_line" class="company-tagline">
+                                <span t-esc="tagline_line"/>
+                            </div>
+                            <div t-if="doc.sale_order_id.company_id.karoseri_workshop_address" class="company-address">
+                                WORKSHOP <span t-esc="doc.sale_order_id.company_id.karoseri_workshop_address"/>
+                            </div>
+                            <div class="company-address">
+                                Telepon/WA: <span t-esc="doc.sale_order_id.company_id.phone"/>
+                            </div>
+                            <div class="company-address" t-if="doc.sale_order_id.company_id.website or doc.sale_order_id.company_id.email">
+                                <t t-if="doc.sale_order_id.company_id.website">Website: <span t-esc="doc.sale_order_id.company_id.website"/></t>
+                                <t t-if="doc.sale_order_id.company_id.website and doc.sale_order_id.company_id.email"> | </t>
+                                <t t-if="doc.sale_order_id.company_id.email">Email: <span t-esc="doc.sale_order_id.company_id.email"/></t>
+                            </div>
+                        </td>
+                        <td class="logo-cell"></td>
+                    </tr>
+                </table>
+
+                <h1 class="title">SURAT PERINTAH KERJA PEMBORONG (SPKP)</h1>
+
+                <table class="field-table">
+                    <tr>
+                        <td class="label-col">Kepada,</td>
+                        <td style="text-align: right; font-weight: bold;">NO : <span t-esc="doc.nomor_spkp"/></td>
+                    </tr>
+                </table>
+
+                <table class="field-table" style="margin-top: 4px;">
+                    <tr><td class="label-col">Nama Pemborong</td><td>: <span t-esc="doc.nama_pemborong"/></td></tr>
+                    <tr><td>SPK / WO</td><td>: <span t-esc="doc.spk_id.nomor_spk"/> / <span t-esc="doc.wo_id.nomor_wo"/> (Unit ke-<span t-esc="doc.wo_id.unit_ke"/>)</td></tr>
+                    <tr><td>Alamat</td><td>: <span t-esc="doc.alamat_pemborong"/></td></tr>
+                    <tr><td>Telepon</td><td>: <span t-esc="doc.telepon_pemborong"/></td></tr>
+                </table>
+
+                <table class="item-table">
+                    <thead>
+                        <tr>
+                            <th class="col-no">No</th>
+                            <th>Item</th>
+                            <th class="col-harga">Harga</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="doc.spkp_item_ids" t-as="line">
+                            <td class="col-no"><span t-esc="line_index + 1"/></td>
+                            <td><span t-esc="line.description"/></td>
+                            <td class="col-harga"><span t-esc="doc.sale_order_id._format_number_comma(line.harga)"/></td>
+                        </tr>
+                        <tr class="grand-total-row">
+                            <td colspan="2">Grand Total</td>
+                            <td class="col-harga"><span t-esc="doc.sale_order_id._format_number_comma(doc.grand_total_spkp)"/></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                <b>Terbilang : </b>
+                                <span class="terbilang" t-esc="doc.terbilang_spkp"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="field-table">
+                    <tr><td class="label-col">Jangka Waktu</td><td>: <b><span t-esc="doc.jangka_waktu_spkp"/></b></td></tr>
+                </table>
+
+                <p class="section-heading">(Data-data teknik)</p>
+
+                <table class="field-table dua-kolom">
+                    <tr>
+                        <td class="label-col">Model</td><td>: <span t-esc="doc.model_spkp"/></td>
+                        <td class="label-col-right"></td><td>: <span t-esc="doc.spek_kanan_1"/></td>
+                    </tr>
+                    <tr>
+                        <td>Panjang Dalam</td><td>: <span t-esc="doc.panjang_dalam"/></td>
+                        <td></td><td>: <span t-esc="doc.spek_kanan_2"/></td>
+                    </tr>
+                    <tr>
+                        <td>Lebar Dalam</td><td>: <span t-esc="doc.lebar_dalam"/></td>
+                        <td></td><td>: <span t-esc="doc.spek_kanan_3"/></td>
+                    </tr>
+                    <tr>
+                        <td>Tinggi Dalam</td><td>: <span t-esc="doc.tinggi_dalam"/></td>
+                        <td></td><td>: <span t-esc="doc.spek_kanan_4"/></td>
+                    </tr>
+                    <tr>
+                        <td>Warna Karoseri</td><td>: <span t-esc="doc.warna_karoseri_spkp"/></td>
+                        <td></td><td>: <span t-esc="doc.spek_kanan_5"/></td>
+                    </tr>
+                </table>
+
+                <p style="margin-top: 8px;"><b>Catatan Tambahan :</b></p>
+                <p t-if="doc.catatan_tambahan_spkp" t-esc="doc.catatan_tambahan_spkp" t-options="{'widget': 'text'}"/>
+
+                <p style="margin-top: 14px;">
+                    <span t-esc="doc.sale_order_id.company_id.city or ''"/>,<span t-esc="doc.sale_order_id.tanggal_surat_display"/>
+                </p>
+
+                <table class="sign-table">
+                    <tr>
+                        <td style="width:33%;" class="role">Pemborong</td>
+                        <td style="width:33%;" class="role">Supervisor Produksi</td>
+                        <td style="width:34%;" class="role">Direktur</td>
+                    </tr>
+                    <tr>
+                        <td class="sign-space"></td>
+                        <td class="sign-space"></td>
+                        <td class="sign-space">
+                            <img t-if="doc.sale_order_id.company_id.karoseri_signature"
+                                 t-att-src="image_data_uri(doc.sale_order_id.company_id.karoseri_signature)"
+                                 style="max-height: 50px; max-width: 130px;"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="sign-name">(<span t-esc="doc.nama_pemborong"/>)</td>
+                        <td class="sign-name">(<span t-esc="doc.supervisor_produksi_nama"/>)</td>
+                        <td class="sign-name">(<span t-esc="doc.sale_order_id.ttd_kiri_nama"/>)</td>
+                    </tr>
+                </table>
+
+            </div>
+        </t>
+      </t>
+    </template>
+
+</odoo>

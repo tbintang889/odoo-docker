@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_karoseri_spkp_list" model="ir.ui.view">
+        <field name="name">karoseri.spkp.list</field>
+        <field name="model">karoseri.spkp</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="nomor_spkp"/>
+                <field name="wo_id"/>
+                <field name="cakupan_pekerjaan"/>
+                <field name="nama_pemborong"/>
+                <field name="grand_total_spkp" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_spkp_form" model="ir.ui.view">
+        <field name="name">karoseri.spkp.form</field>
+        <field name="model">karoseri.spkp</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Info SPKP">
+                            <field name="wo_id"/>
+                            <field name="nomor_spkp"/>
+                            <field name="cakupan_pekerjaan"/>
+                            <field name="nama_pemborong"/>
+                            <field name="alamat_pemborong"/>
+                            <field name="telepon_pemborong"/>
+                            <field name="jangka_waktu_spkp"/>
+                        </group>
+                        <group string="Data Teknik (Kiri)">
+                            <field name="model_spkp"/>
+                            <field name="panjang_dalam"/>
+                            <field name="lebar_dalam"/>
+                            <field name="tinggi_dalam"/>
+                            <field name="warna_karoseri_spkp"/>
+                        </group>
+                    </group>
+                    <group string="Spesifikasi Kanan (isi bebas, tanpa label baku)">
+                        <field name="spek_kanan_1" string="Baris 1"/>
+                        <field name="spek_kanan_2" string="Baris 2"/>
+                        <field name="spek_kanan_3" string="Baris 3"/>
+                        <field name="spek_kanan_4" string="Baris 4"/>
+                        <field name="spek_kanan_5" string="Baris 5"/>
+                    </group>
+                    <separator string="Item Pekerjaan"/>
+                    <field name="spkp_item_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="description"/>
+                            <field name="harga"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="grand_total_spkp" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="terbilang_spkp" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="supervisor_produksi_nama"/>
+                        <field name="catatan_tambahan_spkp"/>
+                    </group>
+                    <notebook>
+                        <page string="Tanda Tangan" name="ttd_page">
+                            <group>
+                                <field name="perusahaan_nama_custom"/>
+                                <field name="ttd_kiri_nama"/>
+                                <field name="ttd_kanan_nama"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_karoseri_spkp" model="ir.actions.act_window">
+        <field name="name">SPKP (Per Mandor/Pemborong)</field>
+        <field name="res_model">karoseri.spkp</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

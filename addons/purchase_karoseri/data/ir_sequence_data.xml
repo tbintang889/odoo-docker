@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="seq_karoseri_purchase_request" model="ir.sequence">
+        <field name="name">PR (Permintaan Pembelian) Karoseri</field>
+        <field name="code">karoseri.purchase.request</field>
+        <field name="prefix">PR/%(year)s/%(month)s/</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="implementation">standard</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_karoseri_lpb" model="ir.sequence">
+        <field name="name">LPB (Laporan Penerimaan Barang) Karoseri</field>
+        <field name="code">karoseri.lpb</field>
+        <field name="prefix">LPB/%(year)s/%(month)s/</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="implementation">standard</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_karoseri_ttf" model="ir.sequence">
+        <field name="name">TTF (Tanda Terima Faktur) Karoseri</field>
+        <field name="code">karoseri.ttf</field>
+        <field name="prefix">TTF/%(year)s/%(month)s/</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="implementation">standard</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_karoseri_retur" model="ir.sequence">
+        <field name="name">Retur Pembelian Karoseri</field>
+        <field name="code">karoseri.retur</field>
+        <field name="prefix">RETUR/%(year)s/%(month)s/</field>
+        <field name="padding">5</field>
+        <field name="number_increment">1</field>
+        <field name="implementation">standard</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

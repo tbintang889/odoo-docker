@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_karoseri_account_move_form_inherit" model="ir.ui.view">
+        <field name="name">account.move.form.karoseri.ttf</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//header" position="inside">
+                <button name="action_print_karoseri_ttf" type="object"
+                        string="Cetak TTF"
+                        invisible="move_type not in ('in_invoice', 'in_refund') or not karoseri_ttf_number"/>
+            </xpath>
+
+            <xpath expr="//group[@id='header_right_group']" position="inside">
+                <field name="karoseri_ttf_number"
+                       invisible="move_type not in ('in_invoice', 'in_refund') or not karoseri_ttf_number"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Info TTF" name="karoseri_ttf"
+                      invisible="move_type not in ('in_invoice', 'in_refund')">
+                    <group>
+                        <field name="karoseri_ttf_received_by"/>
+                        <field name="karoseri_ttf_received_date"/>
+                        <field name="karoseri_pr_ids" widget="many2many_tags"/>
+                        <field name="karoseri_ttf_note"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!--
+        View khusus (mode="primary") HANYA untuk action TTF di bawah, agar
+        tombol "New" hilang tanpa mempengaruhi form Vendor Bill bawaan di
+        menu Accounting. Kustomisasi dari
+        view_karoseri_account_move_form_inherit tetap ikut diwarisi karena
+        parent-nya sama (account.view_move_form).
+    -->
+    <record id="view_karoseri_account_move_form_readonly" model="ir.ui.view">
+        <field name="name">account.move.form.karoseri.readonly.create</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="create">false</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!--
+        List view baru (tidak inherit) khusus TTF, karena TTF tidak perlu
+        seluruh kolom bawaan Vendor Bill dan agar tidak bergantung pada ID
+        tree view Vendor Bill bawaan yang bisa berbeda antar versi Odoo.
+    -->
+    <record id="view_karoseri_account_move_list_readonly" model="ir.ui.view">
+        <field name="name">account.move.list.karoseri.ttf.readonly.create</field>
+        <field name="model">account.move</field>
+        <field name="arch" type="xml">
+            <list string="TTF" create="false" default_order="invoice_date desc, name desc">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="invoice_date" string="Tanggal Faktur"/>
+                <field name="karoseri_ttf_number"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="payment_state" widget="badge"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_karoseri_ttf" model="ir.actions.act_window">
+        <field name="name">TTF (Tanda Terima Faktur)</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', 'in', ['in_invoice', 'in_refund'])]</field>
+        <field name="context">{'default_move_type': 'in_invoice'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_karoseri_account_move_list_readonly')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_karoseri_account_move_form_readonly')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada Vendor Bill / TTF
+            </p>
+            <p>
+                TTF otomatis muncul di sini setiap kali Vendor Bill/Nota Kredit
+                dari supplier diposting (validasi).
+            </p>
+        </field>
+    </record>
+
+</odoo>

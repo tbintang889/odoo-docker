@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_karoseri_wo_list" model="ir.ui.view">
+        <field name="name">karoseri.wo.list</field>
+        <field name="model">karoseri.wo</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="nomor_wo"/>
+                <field name="spk_id"/>
+                <field name="sale_order_id"/>
+                <field name="partner_id"/>
+                <field name="sequence_unit"/>
+                <field name="spkp_count" string="SPKP"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_wo_form" model="ir.ui.view">
+        <field name="name">karoseri.wo.form</field>
+        <field name="model">karoseri.wo</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_spkp" type="object"
+                                class="oe_stat_button" icon="fa-list-alt">
+                            <field name="spkp_count" widget="statinfo" string="SPKP"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="spk_id"/>
+                            <field name="sale_order_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="nomor_wo"/>
+                            <field name="sequence_unit"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="catatan_tambahan_wo" placeholder="Contoh: Perisai Kolong : CNP 100 Harga Sudah termasuk SRUT"/>
+                    </group>
+                    <notebook>
+                        <page string="SPKP (Per Mandor/Pemborong)" name="spkp_page">
+                            <field name="spkp_ids">
+                                <list editable="bottom">
+                                    <field name="nomor_spkp"/>
+                                    <field name="cakupan_pekerjaan"/>
+                                    <field name="nama_pemborong"/>
+                                    <field name="grand_total_spkp" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tanda Tangan" name="ttd_page">
+                            <group>
+                                <field name="perusahaan_nama_custom"/>
+                                <field name="ttd_kiri_nama"/>
+                                <field name="ttd_kanan_nama"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_karoseri_wo" model="ir.actions.act_window">
+        <field name="name">Work Order (WO)</field>
+        <field name="res_model">karoseri.wo</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_karoseri_purchase_request_list" model="ir.ui.view">
+        <field name="name">karoseri.purchase.request.list</field>
+        <field name="model">karoseri.purchase.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="department"/>
+                <field name="requested_by"/>
+                <field name="vendor_id"/>
+                <field name="estimated_total" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'purchased'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_karoseri_purchase_request_form" model="ir.ui.view">
+        <field name="name">karoseri.purchase.request.form</field>
+        <field name="model">karoseri.purchase.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object"
+                            string="Ajukan PR" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object"
+                            string="Setujui" class="btn-primary"
+                            groups="purchase.group_purchase_manager"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_reject" type="object"
+                            string="Tolak"
+                            groups="purchase.group_purchase_manager"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_create_po" type="object"
+                            string="Buat PO" class="btn-primary"
+                            invisible="state != 'approved'"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Set Ulang ke Draft"
+                            invisible="state not in ('submitted', 'rejected')"/>
+                    <button name="action_cancel" type="object"
+                            string="Batalkan"
+                            invisible="state in ('purchased', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,purchased"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_purchase_orders" type="object"
+                                class="oe_stat_button" icon="fa-shopping-cart"
+                                invisible="purchase_count == 0">
+                            <field name="purchase_count" widget="statinfo" string="PO"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Info Permintaan">
+                            <field name="department"/>
+                            <field name="requested_by"/>
+                            <field name="request_date"/>
+                            <field name="required_date"/>
+                        </group>
+                        <group string="Supplier Default &amp; Approval">
+                            <field name="vendor_id"/>
+                            <field name="approved_by" readonly="1"
+                                   invisible="not approved_by"/>
+                            <field name="approved_date" readonly="1"
+                                   invisible="not approved_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" placeholder="Contoh: Stok baut &amp; plat sudah menipis untuk produksi bulan ini"/>
+                        <field name="reject_reason"
+                               invisible="state != 'rejected'"/>
+                    </group>
+                    <notebook>
+                        <page string="Item Barang / Jasa" name="lines">
+                            <field name="line_ids" readonly="state not in ('draft',)">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="vendor_id"/>
+                                    <field name="po_batch"/>
+                                    <field name="estimated_price"/>
+                                    <field name="estimated_subtotal" sum="Total"/>
+                                    <field name="note"/>
+                                    <field name="purchase_order_id" readonly="1" optional="show"/>
+                                    <field name="is_used_in_po" widget="boolean_toggle" readonly="1" optional="show"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="estimated_total" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_karoseri_purchase_request" model="ir.actions.act_window">
+        <field name="name">PR (Permintaan Pembelian)</field>
+        <field name="res_model">karoseri.purchase.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Buat Permintaan Pembelian (PR) pertama
+            </p>
+        </field>
+    </record>
+
+</odoo>

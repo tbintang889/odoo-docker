@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_wo_document">
+      <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="doc">
+            <t t-set="o" t-value="doc"/>
+
+            <style>
+                .wo-doc {
+                    font-family: Calibri, Candara, 'Segoe UI', Arial, sans-serif;
+                    font-size: 12.5px;
+                    line-height: 1.35;
+                    color: #000000;
+                }
+                .wo-doc .kop-table {
+                    width: 100%;
+                    border-bottom: 3px solid #000;
+                    padding-bottom: 8px;
+                    margin-bottom: 14px;
+                    border-collapse: collapse;
+                }
+                .wo-doc .kop-table td { vertical-align: middle; }
+                .wo-doc .logo-cell { width: 90px; }
+                .wo-doc .logo-cell img { max-height: 80px; max-width: 80px; }
+                .wo-doc .company-name {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 25px;
+                    font-weight: 800;
+                    color: #b3000c;
+                    letter-spacing: 0.3px;
+                    text-align: center;
+                }
+                .wo-doc .company-tagline {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-weight: bold;
+                    font-size: 11px;
+                    color: #16247d;
+                    text-align: center;
+                    margin-top: 2px;
+                    letter-spacing: 0.3px;
+                }
+                .wo-doc .company-address {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 10px;
+                    color: #16247d;
+                    font-weight: bold;
+                    text-align: center;
+                    margin-top: 2px;
+                }
+                .wo-doc h1.title {
+                    text-align: center;
+                    text-decoration: underline;
+                    font-size: 15px;
+                    margin: 0 0 2px 0;
+                }
+                .wo-doc .doc-number {
+                    text-align: center;
+                    margin: 0 0 12px 0;
+                }
+                .wo-doc p { margin: 4px 0; }
+                .wo-doc table.field-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 1px 0;
+                }
+                .wo-doc table.field-table td { padding: 1px 0; vertical-align: top; }
+                .wo-doc .label-col { width: 175px; }
+                .wo-doc .label-col-right { width: 160px; }
+                .wo-doc .section-heading { font-weight: bold; margin: 8px 0 2px 0; }
+                .wo-doc .dua-kolom td { padding: 1px 6px 1px 0; }
+                .wo-doc .sub-heading {
+                    font-weight: bold;
+                    text-decoration: underline;
+                }
+                .wo-doc .sign-table {
+                    width: 100%;
+                    margin-top: 30px;
+                    border-collapse: collapse;
+                    text-align: center;
+                }
+                .wo-doc .sign-table .role { font-weight: bold; }
+                .wo-doc .sign-space { height: 55px; }
+                .wo-doc .sign-name { text-decoration: underline; }
+            </style>
+
+            <div class="page wo-doc">
+
+                <!-- KOP SURAT -->
+                <table class="kop-table">
+                    <tr>
+                        <td class="logo-cell">
+                            <img t-if="doc.spk_id.sale_order_id.company_id.logo"
+                                 t-att-src="image_data_uri(doc.spk_id.sale_order_id.company_id.logo)"/>
+                        </td>
+                        <td>
+                            <div class="company-name"><span t-esc="doc.spk_id.sale_order_id.company_id.name"/></div>
+                            <t t-set="tagline_lines" t-value="doc.spk_id.sale_order_id.company_id._get_tagline_display().split('\n')"/>
+                            <div t-foreach="tagline_lines" t-as="tagline_line" class="company-tagline">
+                                <span t-esc="tagline_line"/>
+                            </div>
+                            <div t-if="doc.spk_id.sale_order_id.company_id.karoseri_workshop_address" class="company-address">
+                                WORKSHOP <span t-esc="doc.spk_id.sale_order_id.company_id.karoseri_workshop_address"/>
+                            </div>
+                            <div class="company-address">
+                                Telepon/WA: <span t-esc="doc.spk_id.sale_order_id.company_id.phone"/>
+                            </div>
+                            <div class="company-address" t-if="doc.spk_id.sale_order_id.company_id.website or doc.spk_id.sale_order_id.company_id.email">
+                                <t t-if="doc.spk_id.sale_order_id.company_id.website">Website: <span t-esc="doc.spk_id.sale_order_id.company_id.website"/></t>
+                                <t t-if="doc.spk_id.sale_order_id.company_id.website and doc.spk_id.sale_order_id.company_id.email"> | </t>
+                                <t t-if="doc.spk_id.sale_order_id.company_id.email">Email: <span t-esc="doc.spk_id.sale_order_id.company_id.email"/></t>
+                            </div>
+                        </td>
+                        <td class="logo-cell"></td>
+                    </tr>
+                </table>
+
+                <h1 class="title">WO</h1>
+                <p class="doc-number" t-if="doc.nomor_wo"><span t-esc="doc.nomor_wo"/></p>
+
+                <p>Kami yang bertanda tangan dibawah ini,</p>
+
+                <table class="field-table">
+                    <tr>
+                        <td class="label-col">Perusahaan</td>
+                        <td>: <span t-esc="doc.spk_id.sale_order_id.perusahaan_nama_custom or doc.spk_id.sale_order_id.partner_id.name"/></td>
+                    </tr>
+                </table>
+
+                <p>Memberikan pekerjaan karoseri dengan spesifikasi dibawah ini :</p>
+
+                <table class="field-table">
+                    <tr><td class="label-col">Jenis Karoseri</td><td>: <span t-esc="doc.spk_id.jenis_karoseri"/></td></tr>
+                    <tr><td>SPK</td><td>: <span t-esc="doc.spk_id.nomor_spk"/></td></tr>
+                    <tr><td>Unit Ke-</td><td>: <span t-esc="doc.unit_ke"/> dari <span t-esc="doc.spk_id.jumlah_unit"/></td></tr>
+                </table>
+
+                <table class="field-table dua-kolom" style="margin-top: 6px;">
+                    <tr>
+                        <td colspan="2" class="section-heading" style="margin:0;">(Data Teknik)</td>
+                        <td colspan="2" class="section-heading sub-heading" style="margin:0;">Body Struktur</td>
+                    </tr>
+                    <tr>
+                        <td class="label-col">Model</td><td>: <span t-esc="doc.spk_id.model_kendaraan"/></td>
+                        <td class="label-col-right">Lantai</td><td>: <span t-esc="doc.spk_id.lantai"/></td>
+                    </tr>
+                    <tr>
+                        <td>Panjang</td><td>: <span t-esc="doc.spk_id.panjang"/></td>
+                        <td>Dinding</td><td>: <span t-esc="doc.spk_id.dinding"/></td>
+                    </tr>
+                    <tr>
+                        <td>Lebar</td><td>: <span t-esc="doc.spk_id.lebar"/></td>
+                        <td>Chasis / Longmember</td><td>: <span t-esc="doc.spk_id.chasis_longmember"/></td>
+                    </tr>
+                    <tr>
+                        <td>Tinggi</td><td>: <span t-esc="doc.spk_id.tinggi"/></td>
+                        <td>Cross Member</td><td>: <span t-esc="doc.spk_id.cross_member"/></td>
+                    </tr>
+                    <tr>
+                        <td>Warna</td><td>: <span t-esc="doc.spk_id.warna"/></td>
+                        <td>Side Member</td><td>: <span t-esc="doc.spk_id.side_member"/></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="sub-heading">Hidroulic System</td>
+                        <td>Pilar/Tiang</td><td>: <span t-esc="doc.spk_id.pilar_tiang"/></td>
+                    </tr>
+                    <tr>
+                        <td>Type</td><td>: <span t-esc="doc.spk_id.type_kendaraan"/></td>
+                        <td>Cover Atas</td><td>: <span t-esc="doc.spk_id.cover_atas"/></td>
+                    </tr>
+                    <tr>
+                        <td>Kapasitas</td><td>: <span t-esc="doc.spk_id.kapasitas"/></td>
+                        <td>Pintu Belakang</td><td>: <span t-esc="doc.spk_id.pintu_belakang"/></td>
+                    </tr>
+                    <tr>
+                        <td>Twistlock</td><td>: <span t-esc="doc.spk_id.twistlock"/></td>
+                        <td>Kunci Pintu</td><td>: <span t-esc="doc.spk_id.kunci_pintu"/></td>
+                    </tr>
+                </table>
+
+                <p style="margin-top: 8px;">
+                    Catatan Tambahan : <span t-esc="doc.catatan_tambahan_wo" t-options="{'widget': 'text'}"/>
+                </p>
+
+                <p style="margin-top: 14px;">
+                    <span t-esc="doc.spk_id.sale_order_id.company_id.city or ''"/>, <span t-esc="doc.spk_id.sale_order_id.tanggal_surat_display"/>
+                </p>
+                <p>Hormat kami,</p>
+
+                <table class="sign-table">
+                    <tr>
+                        <td style="width:50%;" class="role">Marketing</td>
+                        <td style="width:50%;" class="role">Menyetujui</td>
+                    </tr>
+                    <tr>
+                        <td class="sign-space"></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="sign-name"><span t-esc="doc.spk_id.sale_order_id.ttd_kiri_nama or doc.spk_id.sale_order_id.user_id.name"/></td>
+                        <td class="sign-name"><span t-esc="doc.spk_id.sale_order_id.ttd_kanan_nama or doc.spk_id.sale_order_id.partner_id.name"/></td>
+                    </tr>
+                </table>
+
+            </div>
+        </t>
+      </t>
+    </template>
+
+</odoo>

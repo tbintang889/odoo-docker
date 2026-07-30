@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_karoseri_document">
+      <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="doc">
+            <t t-set="o" t-value="doc"/>
+
+            <style>
+                .karoseri-doc {
+                    font-family: 'Times New Roman', Times, serif;
+                    font-size: 13px;
+                    line-height: 1.35;
+                    color: #1a1a1a;
+                }
+                .karoseri-doc .kop-table {
+                    width: 100%;
+                    border-bottom: 3px solid #000;
+                    padding-bottom: 8px;
+                    margin-bottom: 16px;
+                    border-collapse: collapse;
+                }
+                .karoseri-doc .kop-table td { vertical-align: middle; }
+                .karoseri-doc .logo-cell { width: 90px; }
+                .karoseri-doc .logo-cell img { max-height: 82px; max-width: 82px; }
+                .karoseri-doc .company-name {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 26px;
+                    font-weight: 800;
+                    color: #b3000c;
+                    letter-spacing: 0.3px;
+                    text-align: center;
+                }
+                .karoseri-doc .company-tagline {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-weight: bold;
+                    font-size: 11px;
+                    color: #16247d;
+                    text-align: center;
+                    margin-top: 2px;
+                    letter-spacing: 0.3px;
+                }
+                .karoseri-doc .company-address {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 10px;
+                    color: #16247d;
+                    font-weight: bold;
+                    text-align: center;
+                    margin-top: 2px;
+                }
+                .karoseri-doc h1.title {
+                    text-align: center;
+                    text-decoration: underline;
+                    font-size: 16px;
+                    margin: 0 0 14px 0;
+                    letter-spacing: 1px;
+                }
+                .karoseri-doc p { margin: 5px 0; }
+                .karoseri-doc table.field-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin: 2px 0;
+                }
+                .karoseri-doc table.field-table td {
+                    padding: 2px 0;
+                    vertical-align: top;
+                }
+                .karoseri-doc .label-col { width: 195px; }
+                .karoseri-doc .section-heading {
+                    font-weight: bold;
+                    margin: 10px 0 3px 0;
+                }
+                .karoseri-doc .grand-total-row td {
+                    font-weight: bold;
+                    padding-top: 4px !important;
+                    border-top: 1px solid #999;
+                }
+                .karoseri-doc .note-italic-bold {
+                    font-style: italic;
+                    font-weight: bold;
+                    margin: 10px 0 6px 0;
+                }
+                .karoseri-doc .note-bold {
+                    font-weight: bold;
+                    margin: 4px 0;
+                }
+                .karoseri-doc .sign-table {
+                    width: 100%;
+                    margin-top: 36px;
+                    border-collapse: collapse;
+                    text-align: center;
+                }
+                .karoseri-doc .sign-table .role { font-weight: bold; }
+                .karoseri-doc .sign-space { height: 60px; }
+                .karoseri-doc .sign-name { text-decoration: underline; }
+                .karoseri-doc .highlight-bank { font-weight: bold; }
+                .karoseri-doc .body-struktur-label {
+                    text-align: right;
+                    font-weight: bold;
+                    text-decoration: underline;
+                    vertical-align: middle;
+                }
+            </style>
+
+            <div class="page karoseri-doc">
+
+                <!-- KOP SURAT -->
+                <table class="kop-table">
+                    <tr>
+                        <td class="logo-cell">
+                            <img t-if="doc.company_id.logo"
+                                 t-att-src="image_data_uri(doc.company_id.logo)"/>
+                        </td>
+                        <td>
+                            <div class="company-name"><span t-esc="doc.company_id.name"/></div>
+                            <t t-set="tagline_lines" t-value="doc.company_id._get_tagline_display().split('\n')"/>
+                            <div t-foreach="tagline_lines" t-as="tagline_line" class="company-tagline">
+                                <span t-esc="tagline_line"/>
+                            </div>
+                            <div t-if="doc.company_id.karoseri_workshop_address" class="company-address">
+                                WORKSHOP <span t-esc="doc.company_id.karoseri_workshop_address"/>
+                            </div>
+                            <div class="company-address">
+                                Telepon/WA: <span t-esc="doc.company_id.phone"/>
+                            </div>
+                            <div class="company-address" t-if="doc.company_id.website or doc.company_id.email">
+                                <t t-if="doc.company_id.website">Website: <span t-esc="doc.company_id.website"/></t>
+                                <t t-if="doc.company_id.website and doc.company_id.email"> | </t>
+                                <t t-if="doc.company_id.email">Email: <span t-esc="doc.company_id.email"/></t>
+                            </div>
+                        </td>
+                        <td class="logo-cell"></td>
+                    </tr>
+                </table>
+
+                <h1 class="title">SURAT PENAWARAN</h1>
+
+                <p>Kami yang bertanda tangan dibawah ini,</p>
+
+                <table class="field-table">
+                    <tr>
+                        <td class="label-col">Perusahaan</td>
+                        <td>: <span t-esc="doc.perusahaan_nama_custom or doc.partner_id.name"/></td>
+                    </tr>
+                </table>
+
+                <p>Memberikan pekerjaan karoseri dengan spesifikasi dibawah ini :</p>
+
+                <table class="field-table">
+                    <tr><td class="label-col">Jenis Karoseri</td><td>: <span t-esc="doc.jenis_karoseri"/></td></tr>
+                    <tr><td>Jumlah Unit</td><td>: <span t-esc="doc.jumlah_unit"/></td></tr>
+                    <tr><td>Harga / Unit</td><td>: <span t-esc="doc._format_rupiah(doc.harga_unit)"/></td></tr>
+                    <tr><td>Total</td><td>: <span t-esc="doc._format_rupiah(doc.total_karoseri)"/> *</td></tr>
+                    <tr><td>PPN</td><td>: <span t-esc="doc._format_rupiah(doc.ppn_karoseri)"/></td></tr>
+                    <tr class="grand-total-row">
+                        <td>Grand Total</td>
+                        <td><span t-esc="doc._format_rupiah(doc.grand_total_karoseri)"/></td>
+                    </tr>
+                </table>
+
+                <p class="section-heading">(Data Teknik)</p>
+                <table class="field-table">
+                    <tr>
+                        <td class="label-col">Model</td>
+                        <td>: <span t-esc="doc.model_kendaraan"/></td>
+                        <td rowspan="4" class="body-struktur-label">Body Struktur</td>
+                    </tr>
+                    <tr><td>Type</td><td>: <span t-esc="doc.type_kendaraan"/></td></tr>
+                    <tr><td>Kapasitas</td><td>: <span t-esc="doc.kapasitas"/></td></tr>
+                    <tr><td>Twistlock</td><td>: <span t-esc="doc.twistlock"/></td></tr>
+                </table>
+                <p t-if="doc.body_struktur" t-esc="doc.body_struktur" style="margin-top: 4px;"/>
+
+                <p class="note-italic-bold">*Serah terima unit karoseri dilakukan setelah pembayaran 100% lunas.</p>
+                <p>Surat pemesanan ini telah disetujui oleh kedua belah pihak tanpa ada paksaan dan digunakan sebagaimana mestinya.</p>
+
+                <table class="field-table" style="margin-top: 6px;">
+                    <tr>
+                        <td class="label-col">Kelengkapan Surat</td>
+                        <td>: <span t-esc="doc.kelengkapan_surat" t-options="{'widget': 'text'}"/></td>
+                    </tr>
+                    <tr>
+                        <td>Waktu Kerja</td>
+                        <td>: <span t-esc="doc.waktu_kerja"/> hari</td>
+                    </tr>
+                    <tr>
+                        <td>Cara Pembayaran</td>
+                        <td>
+                            : DP <span t-esc="doc.dp_percentage"/>% Pada saat surat ini di tanda tangani.<br/>
+                            Pelunasan Dibayarkan Via Perusahaan
+                            <span class="highlight-bank" t-esc="doc.rekening_pembayaran" t-options="{'widget': 'text'}"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <p style="margin-top: 8px;">Keterangan : <span t-esc="doc.keterangan_karoseri"/></p>
+
+                <p class="note-bold">
+                    *Serah terima unit karoseri dilakukan setelah pembayaran 100% lunas.<br/>
+                    *SPK ini sah apabila sudah ditandatangi direktur
+                </p>
+
+                <p style="margin-top: 10px;">
+                    <span t-esc="doc.company_id.city or ''"/>, <span t-esc="doc.tanggal_surat_display"/>
+                </p>
+                <p>Hormat kami,</p>
+
+                <table class="sign-table">
+                    <tr>
+                        <td style="width:50%;" class="role">Direktur</td>
+                        <td style="width:50%;" class="role">Menyetujui</td>
+                    </tr>
+                    <tr>
+                        <td class="sign-space">
+                            <img t-if="doc.company_id.karoseri_signature"
+                                 t-att-src="image_data_uri(doc.company_id.karoseri_signature)"
+                                 style="max-height: 60px; max-width: 150px;"/>
+                        </td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="sign-name"><span t-esc="doc.ttd_kiri_nama or doc.company_id.name"/></td>
+                        <td class="sign-name"><span t-esc="doc.ttd_kanan_nama or doc.partner_id.name"/></td>
+                    </tr>
+                </table>
+
+            </div>
+        </t>
+      </t>
+    </template>
+
+</odoo>
